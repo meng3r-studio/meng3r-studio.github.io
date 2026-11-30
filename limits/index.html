@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Límits, continuïtat i asímptotes</title>
+<meta name="description" content="Tema 4 de Matemàtiques aplicades a les CCSS II: límits, continuïtat i asímptotes, amb gràfiques interactives i exercicis autocorregibles.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Rubik:wght@400..700&display=swap">
+<style>
+/* Layout: one slide at a time on "paper" with a faint millimetre grid; blue = per l'esquerra, orange = per la dreta, violet dashed = asímptotes */
+:root{
+  --bg:#f5f7fb; --paper:#ffffff; --ink:#152036; --muted:#58637a; --line:#d6dcea; --grid:rgba(36,83,214,.065); --gridline:#e7ebf4; --axis:#152036;
+  --left:#2050d0; --right:#bf5508; --asym:#8a2bd1; --ok:#18804a; --bad:#c42b37; --soft:#edf1fa; --chip:#e4eaf8; --curve:#152036;
+  --fd:'Rubik', 'Segoe UI', system-ui, sans-serif;
+  --fb:'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --fm:'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0d1220; --paper:#141b2b; --ink:#e6eaf4; --muted:#9ba5bc; --line:#2a3550; --grid:rgba(122,162,255,.05); --gridline:#1f2840; --axis:#c9d1e4;
+  --left:#7ea4ff; --right:#ff9d57; --asym:#c79cff; --ok:#4cc38a; --bad:#ff6f7a; --soft:#192236; --chip:#1f2a43; --curve:#eef1f8; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0d1220; --paper:#141b2b; --ink:#e6eaf4; --muted:#9ba5bc; --line:#2a3550; --grid:rgba(122,162,255,.05); --gridline:#1f2840; --axis:#c9d1e4;
+  --left:#7ea4ff; --right:#ff9d57; --asym:#c79cff; --ok:#4cc38a; --bad:#ff6f7a; --soft:#192236; --chip:#1f2a43; --curve:#eef1f8; color-scheme:dark }
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  background-color:var(--bg); color:var(--ink);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  font:17px/1.55 var(--fb);
+  display:flex; flex-direction:column; overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--left);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding-block:10px 8px;max-width:1180px;width:100%;margin:0 auto}
+.brand{font:600 .82rem var(--fd);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brand b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:6px;background:var(--ink);color:var(--bg);margin-right:.45em;font-weight:700}
+.where{color:var(--muted);font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.score{font:600 .8rem var(--fm);padding:.3em .7em;border-radius:999px;background:var(--chip);white-space:nowrap}
+.iconbtn{border:1.5px solid var(--line);background:var(--paper);border-radius:8px;padding:.35em .7em;cursor:pointer;font:600 .85rem var(--fd)}
+.iconbtn:hover{border-color:var(--ink)}
+.prog{height:3px;background:var(--line);border-radius:3px;max-width:1180px;width:100%;margin:0 auto;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--left),var(--right));width:0;transition:width .3s}
+
+/* ---------- deck ---------- */
+#deck{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.slide .wrap{max-width:1180px;margin:0 auto;padding-block:26px 40px;display:flex;flex-direction:column;gap:18px}
+.slide.active .wrap{animation:in .35s ease both}
+@keyframes in{from{opacity:.0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.active .wrap{animation:none}.prog i{transition:none}}
+
+.eyebrow{font:600 .78rem var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--left);margin:0}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0;line-height:1.12}
+h1{font-size:clamp(2.3rem,6vw,4.3rem);font-weight:700;letter-spacing:-.025em}
+h2{font-size:clamp(1.55rem,3.1vw,2.35rem);font-weight:600;letter-spacing:-.015em}
+h3{font-size:1.15rem;font-weight:600}
+p{margin:0}
+.lead{font-size:1.15rem;color:var(--muted);max-width:62ch}
+.txt{display:flex;flex-direction:column;gap:14px;min-width:0}
+.txt p,.txt li{max-width:64ch}
+ul.clean{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+.L{color:var(--left);font-weight:700}.R{color:var(--right);font-weight:700}.A{color:var(--asym);font-weight:700}
+.okc{color:var(--ok);font-weight:700}.badc{color:var(--bad);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:30px;align-items:start}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:860px){.cols,.cols.even{grid-template-columns:minmax(0,1fr)}}
+
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fig canvas{display:block;width:100%;aspect-ratio:4/3;max-width:100%;border-radius:8px;touch-action:pan-y}
+.fig.wide canvas{aspect-ratio:16/10}
+.cap{font-size:.86rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.85rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--c)}
+.legend span.d::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 9px)}
+
+.def{border:1.5px solid var(--ink);border-radius:12px;padding:16px 18px 14px;position:relative;background:var(--paper)}
+.def>.tag{position:absolute;top:-.75em;left:14px;background:var(--ink);color:var(--bg);font:600 .72rem var(--fm);letter-spacing:.07em;text-transform:uppercase;padding:.2em .6em;border-radius:5px}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:.95rem}
+.mathblock{overflow-x:auto;overflow-y:hidden;padding-block:4px;max-width:100%}
+
+/* controls */
+.ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctrl label{font:600 .85rem var(--fd);white-space:nowrap}
+.ctrl input[type=range]{flex:1;min-width:140px;accent-color:var(--left)}
+.ctrl output{font:600 .9rem var(--fm);min-width:5.5em}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:.42em 1.05em;cursor:pointer;font:600 .92rem var(--fd);line-height:1.2}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.primary:hover{opacity:.9}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+table.t{border-collapse:collapse;width:100%;font-size:.95rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:middle}
+table.t th{font:600 .78rem var(--fm);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tw{overflow-x:auto;max-width:100%}
+.num{font-family:var(--fm);font-variant-numeric:tabular-nums}
+
+.pill{display:inline-flex;align-items:center;gap:.4em;font:600 .85rem var(--fd);padding:.3em .8em;border-radius:999px;background:var(--chip)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+
+/* steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{border-left:3px solid var(--line);padding:4px 0 4px 14px}
+.step .sn{font:600 .72rem var(--fm);color:var(--muted);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:2px}
+
+/* cover */
+.cover .wrap{min-height:100%;justify-content:center}
+.cover-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:860px){.cover-grid{grid-template-columns:minmax(0,1fr)}}
+.code3{display:grid;gap:8px;font-size:.92rem}
+.code3 div{display:flex;align-items:center;gap:10px}
+.code3 i{width:26px;height:4px;border-radius:2px;background:var(--c);flex:none}
+.code3 i.d{background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 10px)}
+
+/* index cards */
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.idx button{all:unset;cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.idx button:hover,.idx button:focus-visible{border-color:var(--ink)}
+.idx .n{font:700 2rem var(--fd);color:var(--left);line-height:1}
+.idx h3{font-size:1.08rem}
+.idx p{font-size:.88rem;color:var(--muted)}
+
+/* flowchart */
+.flow{display:flex;flex-direction:column;align-items:center}
+.flow .root{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 20px;font:600 1.05rem var(--fd);text-align:center}
+.flow .stem{width:2px;height:22px;background:var(--ink)}
+.flow .branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;position:relative;padding-top:22px}
+.flow .branches::before{content:"";position:absolute;top:0;left:16.66%;right:16.66%;height:2px;background:var(--ink)}
+.flow .br{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.flow .br::before{content:"";position:absolute;top:-23px;left:50%;width:2px;height:22px;background:var(--ink)}
+.flow .br .k{font:600 .75rem var(--fm);text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:760px){.flow .branches{grid-template-columns:minmax(0,1fr)}.flow .branches::before{display:none}.flow .br::before{display:none}.flow .stem{display:none}.flow .root{margin-bottom:14px}}
+
+/* quiz */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.q.solved{border-color:var(--ok)}
+.q .qh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.q .qn{font:600 .72rem var(--fm);color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.q .qt{overflow-x:auto;max-width:100%}
+.ans{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ans input{font:600 1rem var(--fm);width:7.5em;padding:.38em .6em;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ans input:focus{border-color:var(--left);outline:none}
+.sym{border:1px solid var(--line);background:var(--soft);border-radius:7px;padding:.3em .55em;cursor:pointer;font:600 .9rem var(--fm)}
+.fb{font-weight:700;font-size:.92rem}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.sol{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.93rem;overflow-x:auto}
+.linkbtn{all:unset;cursor:pointer;color:var(--left);font-weight:700;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.mcopts{display:flex;flex-wrap:wrap;gap:6px}
+.mcopts button{border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:.4em .8em;cursor:pointer;font:600 .9rem var(--fd)}
+.mcopts button:hover{border-color:var(--ink)}
+.mcopts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.mcopts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.q canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;border:1px solid var(--line)}
+
+/* cards */
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.cards3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:8px}
+
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.check li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.check .mk{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;font:700 .95rem var(--fd);background:var(--chip);color:var(--muted)}
+.check .mk.ok{background:var(--ok);color:var(--paper)}
+.check .mk.bad{background:var(--bad);color:var(--paper)}
+
+/* explorer */
+.frac-in{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:600 1rem var(--fm)}
+.frac-in .pl{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.frac-in input{width:3.6em;font:600 1rem var(--fm);padding:.3em .35em;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);text-align:center}
+.frac-in .bar{height:2px;background:var(--ink);align-self:stretch;max-width:22em}
+.res{display:grid;gap:8px}
+.res .r{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.res .r b{font:600 .78rem var(--fm);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.res .r div{overflow-x:auto;min-width:0}
+
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sum .card h3{font-size:1rem}
+.sum .card{font-size:.93rem}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px 10px;max-width:1180px;width:100%;margin:0 auto;border-top:1px solid var(--line)}
+.nav .count{font:600 .85rem var(--fm);color:var(--muted)}
+.nav .hint{font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.nav .hint{display:none}.brand span{display:none}}
+
+/* menu */
+.menu{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(4px);z-index:50;display:flex;justify-content:flex-end;padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) 10px}
+.menu .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(420px,100%);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.menu h4{margin:6px 0 2px;font:600 .74rem var(--fm);color:var(--left);letter-spacing:.07em;text-transform:uppercase}
+.menu .it{all:unset;cursor:pointer;display:flex;gap:10px;padding:6px 8px;border-radius:8px;font-size:.95rem}
+.menu .it:hover,.menu .it:focus-visible{background:var(--soft)}
+.menu .it.cur{background:var(--chip);font-weight:700}
+.menu .it .nn{font:600 .8rem var(--fm);color:var(--muted);min-width:2em}
+
+/* MathJax colour classes */
+mjx-container{max-width:100%}
+mjx-container .lt{fill:var(--left);color:var(--left)}
+mjx-container .rt{fill:var(--right);color:var(--right)}
+mjx-container .as{fill:var(--asym);color:var(--asym)}
+mjx-container .ok{fill:var(--ok);color:var(--ok)}
+mjx-container .bd{fill:var(--bad);color:var(--bad)}
+mjx-container[display="true"]{margin:.4em 0 !important}
+</style>
+<script>
+window.MathJax={
+  loader:{load:['[tex]/html']},
+  tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[+]':['html']},
+    macros:{lm:['\\lim\\limits_{x\\to #1}',1], as:['\\class{as}{#1}',1], ok:['\\class{ok}{#1}',1], bd:['\\class{bd}{#1}',1], R:'\\mathbb{R}'}},
+  svg:{fontCache:'global'},
+  options:{enableMenu:false}
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>4</b><span>Límits i continuïtat</span></div>
+  <div class="where" id="where">Portada</div>
+  <div class="score" id="score" title="Exercicis encertats">✓ 0/0</div>
+  <button class="iconbtn" id="menuBtn" aria-haspopup="dialog">Índex</button>
+</header>
+<div class="prog"><i id="prog"></i></div>
+
+<main id="deck">
+
+<!-- ============ PORTADA ============ -->
+<section class="slide cover active" id="portada" data-sec="Inici" data-title="Portada">
+<div class="wrap">
+  <div class="cover-grid">
+    <div class="txt" style="gap:18px">
+      <p class="eyebrow">Matemàtiques aplicades a les CCSS II · Bloc 2 · Anàlisi</p>
+      <h1>Límits, continuïtat i asímptotes</h1>
+      <p class="lead">Tema 4. Què fa una funció quan x s’apropa a un valor, què fa quan x es fa molt gran, i on es «trenca» la gràfica.</p>
+      <div class="row"><button class="btn primary" data-go="next">Comença ▸</button><button class="btn" data-go="index">Veure l’índex</button></div>
+      <div class="code3">
+        <p class="muted small" style="margin-bottom:2px">Codi de colors que farem servir a totes les gràfiques:</p>
+        <div><i style="--c:var(--left)"></i><span><b class="L">Blau</b>: ens apropem per l’esquerra, \(x\to a^-\)</span></div>
+        <div><i style="--c:var(--right)"></i><span><b class="R">Taronja</b>: ens apropem per la dreta, \(x\to a^+\)</span></div>
+        <div><i class="d" style="--c:var(--asym)"></i><span><b class="A">Lila discontinu</b>: asímptotes</span></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvCover" aria-label="Gràfica de f(x)=(x²+1)/(x−1) amb asímptota vertical x=1 i obliqua y=x+1"></canvas>
+      <p class="cap">\(f(x)=\dfrac{x^2+1}{x-1}\): al final del tema sabràs explicar cada línia d’aquesta gràfica.</p></div>
+  </div>
+  <p class="muted small">2n Batxillerat · Curs 2026-27 · Fes servir ← → del teclat, llisca al mòbil o els botons de baix.</p>
+</div>
+</section>
+
+<!-- ============ ÍNDEX ============ -->
+<section class="slide" id="index" data-sec="Inici" data-title="Índex" hidden>
+<div class="wrap">
+  <p class="eyebrow">Índex</p>
+  <h2>Cinc parts, de la idea intuïtiva als problemes tipus PAU</h2>
+  <div class="idx">
+    <button data-go="idea"><span class="n">1</span><h3>Límit en un punt</h3><p>La idea de límit, límits laterals, els casos k/0 i 0/0.</p></button>
+    <button data-go="polinomis"><span class="n">2</span><h3>Límits a l’infinit</h3><p>Polinomis, quocients (comparar graus) i ∞ − ∞.</p></button>
+    <button data-go="continuitat"><span class="n">3</span><h3>Continuïtat</h3><p>Les tres condicions, tipus de discontinuïtat, funcions a trossos i paràmetres.</p></button>
+    <button data-go="av"><span class="n">4</span><h3>Asímptotes</h3><p>Verticals, horitzontals, obliqües i un explorador interactiu.</p></button>
+    <button data-go="aparcament"><span class="n">5</span><h3>Pràctica</h3><p>Reptes en context, generador d’exercicis infinits i resum final.</p></button>
+  </div>
+  <p class="note">Al final de cada part hi ha una diapositiva <b>Comprova-ho</b> amb exercicis que es corregeixen sols. El comptador de dalt (✓) porta el recompte dels teus encerts.</p>
+</div>
+</section>
+
+<!-- ============ 1. LÍMIT EN UN PUNT ============ -->
+<section class="slide" id="idea" data-sec="1 · Límit en un punt" data-title="La idea de límit" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.1 · Límit en un punt</p>
+  <h2>Què vol dir «el límit quan x tendeix a a»?</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Mirem \(f(x)=\dfrac{x^2-4}{x-2}\). En \(x=2\) <b>no existeix</b>: surt \(\frac{0}{0}\). Però sí que podem mirar què fa la funció <i>a prop</i> de 2.</p>
+      <p>Mou el control: els punts s’acosten a 2 <span class="L">per l’esquerra</span> i <span class="R">per la dreta</span>.</p>
+      <div class="tw"><table class="t num">
+        <tr><th></th><th>x</th><th>f(x)</th></tr>
+        <tr><td class="L">esquerra</td><td data-o="xl">1,5000</td><td data-o="fl">3,5000</td></tr>
+        <tr><td class="R">dreta</td><td data-o="xr">2,5000</td><td data-o="fr">4,5000</td></tr>
+      </table></div>
+      <div class="def"><span class="tag">Idea de límit</span>
+        <p>\(\lm{a} f(x)=L\) vol dir que \(f(x)\) s’apropa tant com vulguem a \(L\) quan \(x\) s’apropa a \(a\) (sense arribar-hi). <b>El que passa exactament en \(x=a\) no compta.</b></p></div>
+      <div class="mathblock">\[\lm{2}\frac{x^2-4}{x-2}=\lm{2}\frac{(x-2)(x+2)}{x-2}=\lm{2}(x+2)=4\]</div>
+    </div>
+    <div class="fig" data-approach="idea">
+      <canvas aria-label="Gràfica de (x²−4)/(x−2): una recta amb un forat a (2,4)"></canvas>
+      <div class="ctrl"><label for="rIdea">Distància a 2</label><input type="range" id="rIdea" min="0.3" max="3" step="0.01" value="0.3"><output data-o="h">h = 0,5</output><button class="btn" data-play>▶ Anima</button></div>
+      <p class="cap">El cercle buit a (2, 4) indica que \(f(2)\) no existeix, però el límit sí: val 4.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="laterals" data-sec="1 · Límit en un punt" data-title="Límits laterals" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.2 · Límit en un punt</p>
+  <h2>Límits laterals: per l’esquerra i per la dreta</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>\(\class{lt}{\lm{a^-}f(x)}\): ens apropem amb valors \(x\lt a\). &nbsp; \(\class{rt}{\lm{a^+}f(x)}\): amb valors \(x>a\).</p>
+      <div class="def"><span class="tag">Clau</span>
+        <p>El límit existeix si, i només si, els dos laterals existeixen i coincideixen:</p>
+        <div class="mathblock">\[\lm{a}f(x)=L\iff \class{lt}{\lm{a^-}f(x)}=\class{rt}{\lm{a^+}f(x)}=L\]</div></div>
+      <div class="row" role="tablist" data-tabs="lat">
+        <button class="btn" aria-pressed="true" data-tab="0">Coincideixen</button>
+        <button class="btn" aria-pressed="false" data-tab="1">Salt</button>
+        <button class="btn" aria-pressed="false" data-tab="2">Infinits</button>
+      </div>
+      <div data-panel="lat" data-i="0">
+        <div class="mathblock">\[f(x)=\begin{cases}x+1 & \text{si } x\lt 1\\ 3-x & \text{si } x\ge 1\end{cases}\]</div>
+        <p>\(\class{lt}{\lm{1^-}(x+1)=2}\), &nbsp; \(\class{rt}{\lm{1^+}(3-x)=2}\) &nbsp;⟹&nbsp; \(\lm{1}f(x)=2\).</p>
+      </div>
+      <div data-panel="lat" data-i="1" hidden>
+        <div class="mathblock">\[f(x)=\begin{cases}x+1 & \text{si } x\lt 1\\ 4-x & \text{si } x\ge 1\end{cases}\]</div>
+        <p>\(\class{lt}{\lm{1^-}(x+1)=2}\), &nbsp; \(\class{rt}{\lm{1^+}(4-x)=3}\). Són diferents ⟹ <b>no existeix</b> \(\lm{1}f(x)\).</p>
+      </div>
+      <div data-panel="lat" data-i="2" hidden>
+        <div class="mathblock">\[f(x)=\frac{1}{x-1}\]</div>
+        <p>\(\class{lt}{\lm{1^-}\frac{1}{x-1}=-\infty}\), &nbsp; \(\class{rt}{\lm{1^+}\frac{1}{x-1}=+\infty}\). <b>No existeix</b> el límit, i la recta \(x=1\) és una asímptota vertical.</p>
+      </div>
+    </div>
+    <div class="fig" data-approach="lat">
+      <canvas aria-label="Gràfica de la funció seleccionada amb els punts que s'apropen a x=1"></canvas>
+      <div class="ctrl"><label for="rLat">Distància a 1</label><input type="range" id="rLat" min="0.3" max="3" step="0.01" value="0.3"><output data-o="h">h = 0,5</output><button class="btn" data-play>▶ Anima</button></div>
+      <div class="tw"><table class="t num">
+        <tr><th></th><th>x</th><th>f(x)</th></tr>
+        <tr><td class="L">esquerra</td><td data-o="xl"></td><td data-o="fl"></td></tr>
+        <tr><td class="R">dreta</td><td data-o="xr"></td><td data-o="fr"></td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="calcul" data-sec="1 · Límit en un punt" data-title="Com es calcula" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.3 · Límit en un punt</p>
+  <h2>Com calculem un límit en un punt</h2>
+  <p class="lead">El primer pas és sempre el mateix: <b>substituir</b> \(x=a\). Segons el que surti, seguim un camí o un altre.</p>
+  <div class="flow">
+    <div class="root">Substitueix \(x=a\) a l’expressió</div>
+    <div class="stem"></div>
+    <div class="branches">
+      <div class="br"><span class="k okc">Surt un nombre L</span>
+        <p>Ja està: el límit val L. Passa sempre amb polinomis i funcions «sense problemes» en a.</p>
+        <div class="mathblock">\[\lm{3}(x^2-2x)=9-6=3\]</div></div>
+      <div class="br"><span class="k" style="color:var(--asym)">Surt k/0 (k ≠ 0)</span>
+        <p>No és indeterminació: el resultat és \(\pm\infty\). Cal estudiar el <b>signe</b> de cada límit lateral.</p>
+        <div class="mathblock">\[\lm{1}\frac{5}{x-1}\to\frac{5}{0}\ \Rightarrow\ \class{lt}{-\infty},\ \class{rt}{+\infty}\]</div></div>
+      <div class="br"><span class="k badc">Surt 0/0</span>
+        <p>Indeterminació. Cal transformar l’expressió: <b>factoritzar</b> (Ruffini, 2n grau) o multiplicar pel <b>conjugat</b>, i simplificar.</p>
+        <div class="mathblock">\[\lm{3}\frac{x^2-9}{x-3}=\lm{3}(x+3)=6\]</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="k0" data-sec="1 · Límit en un punt" data-title="El cas k/0" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.4 · Límit en un punt</p>
+  <h2>Quan surt k/0: estudi del signe</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Calculem \(\lm{3}\dfrac{x+1}{x-3}\). Substituint surt \(\dfrac{4}{0}\): el resultat serà \(\pm\infty\), però quin signe?</p>
+      <div class="tw"><table class="t">
+        <tr><th>Lateral</th><th>Numerador</th><th>Denominador</th><th>Resultat</th></tr>
+        <tr><td class="L">\(x\to3^-\) (p. ex. 2,99)</td><td>\(\to 4\ (+)\)</td><td>\(\to 0^-\ (-)\)</td><td class="L">\(-\infty\)</td></tr>
+        <tr><td class="R">\(x\to3^+\) (p. ex. 3,01)</td><td>\(\to 4\ (+)\)</td><td>\(\to 0^+\ (+)\)</td><td class="R">\(+\infty\)</td></tr>
+      </table></div>
+      <p>Els laterals són diferents ⟹ <b>no existeix</b> el límit. La recta \(x=3\) és una <span class="A">asímptota vertical</span>.</p>
+      <div class="note"><b>Truc:</b> substitueix un valor molt proper (2,99 i 3,01) i fixa’t només en el signe. Si els dos laterals donen el mateix, per exemple \(\lm{2}\dfrac{1}{(x-2)^2}=+\infty\), aleshores sí que diem que el límit és \(+\infty\).</div>
+    </div>
+    <div class="fig" data-approach="k0">
+      <canvas aria-label="Gràfica de (x+1)/(x−3) amb asímptota vertical x=3"></canvas>
+      <div class="ctrl"><label for="rK0">Distància a 3</label><input type="range" id="rK0" min="0.3" max="3" step="0.01" value="0.3"><output data-o="h">h = 0,5</output><button class="btn" data-play>▶ Anima</button></div>
+      <div class="tw"><table class="t num">
+        <tr><th></th><th>x</th><th>f(x)</th></tr>
+        <tr><td class="L">esquerra</td><td data-o="xl"></td><td data-o="fl"></td></tr>
+        <tr><td class="R">dreta</td><td data-o="xr"></td><td data-o="fr"></td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="zerozero" data-sec="1 · Límit en un punt" data-title="El cas 0/0" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.5 · Límit en un punt</p>
+  <h2>Quan surt 0/0: factoritzar o multiplicar pel conjugat</h2>
+  <div class="cols even">
+    <div class="card">
+      <h3>Amb polinomis: factoritza i simplifica</h3>
+      <div class="mathblock">\[\lm{1}\frac{x^2-1}{x^2+x-2}\]</div>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Pas 1 · substituir</span>\(\dfrac{1-1}{1+1-2}=\dfrac{0}{0}\) → indeterminació.</div>
+        <div class="step"><span class="sn">Pas 2 · factoritzar</span>Si surt 0 en \(x=1\), el polinomi és divisible per \((x-1)\): \(x^2-1=(x-1)(x+1)\), \(\ x^2+x-2=(x-1)(x+2)\).</div>
+        <div class="step"><span class="sn">Pas 3 · simplificar i substituir</span>\(\lm{1}\dfrac{\bd{(x-1)}(x+1)}{\bd{(x-1)}(x+2)}=\lm{1}\dfrac{x+1}{x+2}=\dfrac{2}{3}\)</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Amb arrels: multiplica pel conjugat</h3>
+      <div class="mathblock">\[\lm{4}\frac{\sqrt{x}-2}{x-4}\]</div>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Pas 1 · substituir</span>\(\dfrac{\sqrt4-2}{4-4}=\dfrac{0}{0}\) → indeterminació.</div>
+        <div class="step"><span class="sn">Pas 2 · conjugat</span>Multipliquem a dalt i a baix per \(\sqrt x+2\), recordant que \((a-b)(a+b)=a^2-b^2\):
+          <div class="mathblock">\[\frac{(\sqrt x-2)(\sqrt x+2)}{(x-4)(\sqrt x+2)}=\frac{x-4}{(x-4)(\sqrt x+2)}\]</div></div>
+        <div class="step"><span class="sn">Pas 3 · simplificar i substituir</span>\(\lm{4}\dfrac{1}{\sqrt x+2}=\dfrac{1}{2+2}=\dfrac14\)</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="quizA" data-sec="1 · Límit en un punt" data-title="Comprova-ho: límits en un punt" hidden>
+<div class="wrap">
+  <p class="eyebrow">1.6 · Comprova-ho</p>
+  <h2>Exercicis: límits en un punt</h2>
+  <p class="muted small">Escriu un nombre, una fracció (3/4), ∞, −∞ o ∄ (no existeix). Pots fer servir els botons. Prem Enter per comprovar.</p>
+  <div class="qgrid">
+    <div class="q" data-ans="3"><div class="qh"><span class="qn">Exercici 1</span></div><div class="qt">\(\lm{2}(3x^2-5x+1)\)</div><div class="ans"></div>
+      <div class="sol" hidden>És un polinomi: substituïm directament. \(3\cdot4-10+1=3\).</div></div>
+    <div class="q" data-ans="-6"><div class="qh"><span class="qn">Exercici 2</span></div><div class="qt">\(\lm{-3}\dfrac{x^2-9}{x+3}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Surt \(\frac00\). \(\dfrac{(x-3)(x+3)}{x+3}=x-3\to-6\).</div></div>
+    <div class="q" data-ans="inf"><div class="qh"><span class="qn">Exercici 3</span></div><div class="qt">\(\lm{5^+}\dfrac{2}{x-5}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Surt \(\frac{2}{0}\). Per la dreta, \(x-5\to0^+\): \(\frac{+}{+}\Rightarrow +\infty\).</div></div>
+    <div class="q" data-ans="3/4"><div class="qh"><span class="qn">Exercici 4</span></div><div class="qt">\(\lm{2}\dfrac{x^2-x-2}{x^2-4}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Surt \(\frac00\). \(\dfrac{(x-2)(x+1)}{(x-2)(x+2)}=\dfrac{x+1}{x+2}\to\dfrac34\).</div></div>
+    <div class="q" data-ans="NE"><div class="qh"><span class="qn">Exercici 5</span></div><div class="qt">\(\lm{1}\dfrac{x+2}{x-1}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Surt \(\frac30\). \(\class{lt}{x\to1^-:\ -\infty}\), \(\class{rt}{x\to1^+:\ +\infty}\). Laterals diferents ⟹ ∄.</div></div>
+    <div class="q" data-ans="6"><div class="qh"><span class="qn">Exercici 6</span></div><div class="qt">\(\lm{9}\dfrac{x-9}{\sqrt{x}-3}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Conjugat \(\sqrt x+3\): \(\dfrac{(x-9)(\sqrt x+3)}{x-9}=\sqrt x+3\to 6\).</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 2. LÍMITS A L'INFINIT ============ -->
+<section class="slide" id="polinomis" data-sec="2 · Límits a l’infinit" data-title="Polinomis a l’infinit" hidden>
+<div class="wrap">
+  <p class="eyebrow">2.1 · Límits a l’infinit</p>
+  <h2>Quan x es fa molt gran, mana el terme de grau més alt</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>En un polinomi, quan \(x\to\pm\infty\) el terme de grau més gran «s’empassa» tots els altres:</p>
+      <div class="mathblock">\[\lim_{x\to+\infty}(x^3-6x^2+4x+8)=\lim_{x\to+\infty}x^3=+\infty\]</div>
+      <div class="mathblock">\[\lim_{x\to-\infty}(x^3-6x^2+4x+8)=\lim_{x\to-\infty}x^3=-\infty\]</div>
+      <div class="tw"><table class="t">
+        <tr><th>\(\lim a\,x^n\)</th><th>\(x\to+\infty\)</th><th>\(x\to-\infty\)</th></tr>
+        <tr><td>\(n\) parell</td><td>signe de \(a\) · ∞</td><td>signe de \(a\) · ∞</td></tr>
+        <tr><td>\(n\) senar</td><td>signe de \(a\) · ∞</td><td>signe contrari · ∞</td></tr>
+      </table></div>
+      <p>I recorda: \(\displaystyle\lim_{x\to\pm\infty}\frac{k}{x^n}=0\). Un nombre dividit per una cosa enorme és gairebé zero.</p>
+    </div>
+    <div class="fig">
+      <canvas id="cvZoom" aria-label="Gràfica de x³−6x²+4x+8 comparada amb x³"></canvas>
+      <div class="ctrl"><label for="rZoom">Allunya el zoom</label><input type="range" id="rZoom" min="0" max="1.6" step="0.01" value="0"><output id="oZoom">×1</output></div>
+      <div class="legend"><span style="--c:var(--curve)">\(f(x)=x^3-6x^2+4x+8\)</span><span class="d" style="--c:var(--right)">\(y=x^3\)</span></div>
+      <p class="cap" id="capZoom">De prop, f i x³ són molt diferents.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="graus" data-sec="2 · Límits a l’infinit" data-title="Quocients: compara graus" hidden>
+<div class="wrap">
+  <p class="eyebrow">2.2 · Límits a l’infinit</p>
+  <h2>Quocients de polinomis: compara els graus</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>La indeterminació \(\dfrac{\infty}{\infty}\) es resol comparant el grau del numerador \(P\) i el del denominador \(Q\):</p>
+      <div class="tw"><table class="t">
+        <tr><th>Cas</th><th>\(\lim_{x\to\pm\infty}\frac{P(x)}{Q(x)}\)</th><th>Exemple (\(x\to+\infty\))</th></tr>
+        <tr><td>grau P &lt; grau Q</td><td><b>0</b></td><td>\(\dfrac{3x+1}{x^2+1}\to0\)</td></tr>
+        <tr><td>grau P = grau Q</td><td>quocient dels coeficients principals</td><td>\(\dfrac{2x^2-x}{x^2+1}\to\dfrac21=2\)</td></tr>
+        <tr><td>grau P &gt; grau Q</td><td><b>±∞</b> (mira els signes)</td><td>\(\dfrac{x^3}{x^2+1}\to+\infty\)</td></tr>
+      </table></div>
+      <div class="note"><b>Per què funciona?</b> Dividim tot per la potència més gran: \(\dfrac{2x^2-x}{x^2+1}=\dfrac{2-\frac1x}{1+\frac{1}{x^2}}\to\dfrac{2-0}{1+0}=2\).<br>Amb arrels, \(\sqrt{4x^2+1}\) es comporta com \(2x\): \(\displaystyle\lim_{x\to+\infty}\frac{\sqrt{4x^2+1}}{x+3}=2\).</div>
+    </div>
+    <div class="fig">
+      <div class="row" data-tabs="graus">
+        <button class="btn" aria-pressed="true" data-tab="0">P &lt; Q</button>
+        <button class="btn" aria-pressed="false" data-tab="1">P = Q</button>
+        <button class="btn" aria-pressed="false" data-tab="2">P &gt; Q</button>
+      </div>
+      <canvas id="cvGraus" aria-label="Gràfica del quocient seleccionat"></canvas>
+      <p class="cap" id="capGraus"></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="infmenysinf" data-sec="2 · Límits a l’infinit" data-title="La indeterminació ∞ − ∞" hidden>
+<div class="wrap">
+  <p class="eyebrow">2.3 · Límits a l’infinit</p>
+  <h2>La indeterminació ∞ − ∞</h2>
+  <div class="cols even">
+    <div class="card">
+      <h3>Amb fraccions: denominador comú</h3>
+      <div class="mathblock">\[\lim_{x\to+\infty}\left(\frac{x^2}{x-1}-x\right)\]</div>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Pas 1</span>Surt \(\infty-\infty\): no sabem qui «guanya».</div>
+        <div class="step"><span class="sn">Pas 2 · restem fraccions</span>\(\dfrac{x^2-x(x-1)}{x-1}=\dfrac{x^2-x^2+x}{x-1}=\dfrac{x}{x-1}\)</div>
+        <div class="step"><span class="sn">Pas 3 · graus iguals</span>\(\displaystyle\lim_{x\to+\infty}\frac{x}{x-1}=\frac11=1\)</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Amb arrels: conjugat</h3>
+      <div class="mathblock">\[\lim_{x\to+\infty}\left(\sqrt{x^2+x}-x\right)\]</div>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Pas 1</span>Surt \(\infty-\infty\).</div>
+        <div class="step"><span class="sn">Pas 2 · conjugat</span>
+          <div class="mathblock">\[\frac{(\sqrt{x^2+x}-x)(\sqrt{x^2+x}+x)}{\sqrt{x^2+x}+x}=\frac{x}{\sqrt{x^2+x}+x}\]</div></div>
+        <div class="step"><span class="sn">Pas 3 · graus</span>\(\sqrt{x^2+x}\approx x\), així que \(\dfrac{x}{x+x}=\dfrac{x}{2x}\to\dfrac12\).</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="cols even">
+    <div class="note"><b>Són indeterminacions</b> (cal treballar-les): \(\ \dfrac00,\ \ \dfrac{\infty}{\infty},\ \ \infty-\infty,\ \ 0\cdot\infty\)</div>
+    <div class="note"><b>No ho són</b>: \(\ \dfrac{k}{0}=\pm\infty,\ \ \dfrac{k}{\infty}=0,\ \ \infty+\infty=\infty,\ \ k\cdot\infty=\pm\infty\ (k\neq0)\)</div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="quizB" data-sec="2 · Límits a l’infinit" data-title="Comprova-ho: límits a l’infinit" hidden>
+<div class="wrap">
+  <p class="eyebrow">2.4 · Comprova-ho</p>
+  <h2>Exercicis: límits a l’infinit</h2>
+  <p class="muted small">Respostes possibles: nombre, fracció, ∞, −∞ o ∄.</p>
+  <div class="qgrid">
+    <div class="q" data-ans="2"><div class="qh"><span class="qn">Exercici 1</span></div><div class="qt">\(\displaystyle\lim_{x\to+\infty}\frac{4x^2-3x}{2x^2+5}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Graus iguals: \(\frac{4}{2}=2\).</div></div>
+    <div class="q" data-ans="0"><div class="qh"><span class="qn">Exercici 2</span></div><div class="qt">\(\displaystyle\lim_{x\to+\infty}\frac{5x+2}{x^3-1}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Grau del numerador (1) &lt; grau del denominador (3) ⟹ 0.</div></div>
+    <div class="q" data-ans="-inf"><div class="qh"><span class="qn">Exercici 3</span></div><div class="qt">\(\displaystyle\lim_{x\to-\infty}\frac{x^3+1}{2x^2+x}\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(\dfrac{x^3}{2x^2}=\dfrac{x}{2}\), i amb \(x\to-\infty\) dona \(-\infty\).</div></div>
+    <div class="q" data-ans="2"><div class="qh"><span class="qn">Exercici 4</span></div><div class="qt">\(\displaystyle\lim_{x\to+\infty}\left(\sqrt{x^2+4x}-x\right)\)</div><div class="ans"></div>
+      <div class="sol" hidden>Conjugat: \(\dfrac{4x}{\sqrt{x^2+4x}+x}\approx\dfrac{4x}{2x}=2\).</div></div>
+    <div class="q" data-ans="-6"><div class="qh"><span class="qn">Exercici 5</span></div><div class="qt">\(\displaystyle\lim_{x\to+\infty}\left(\frac{2x^2+1}{x+3}-2x\right)\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(\dfrac{2x^2+1-2x(x+3)}{x+3}=\dfrac{-6x+1}{x+3}\to\dfrac{-6}{1}=-6\).</div></div>
+    <div class="q" data-ans="3/2"><div class="qh"><span class="qn">Exercici 6</span></div><div class="qt">\(\displaystyle\lim_{x\to+\infty}\frac{\sqrt{9x^2+1}}{2x-1}\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(\sqrt{9x^2+1}\approx3x\): \(\dfrac{3x}{2x}=\dfrac32\).</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 3. CONTINUÏTAT ============ -->
+<section class="slide" id="continuitat" data-sec="3 · Continuïtat" data-title="Les tres condicions" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.1 · Continuïtat</p>
+  <h2>Funció contínua en un punt: tres condicions</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Intuïtivament, \(f\) és contínua en \(x=a\) si la podem dibuixar sense aixecar el llapis. Formalment, s’han de complir <b>les tres</b>:</p>
+      <ul class="check" id="chk">
+        <li><span class="mk">1</span><span>Existeix \(f(a)\).</span></li>
+        <li><span class="mk">2</span><span>Existeix \(\lm{a}f(x)\) (laterals iguals i finits).</span></li>
+        <li><span class="mk">3</span><span>Coincideixen: \(\lm{a}f(x)=f(a)\).</span></li>
+      </ul>
+      <div class="row" data-tabs="cont">
+        <button class="btn" aria-pressed="true" data-tab="0">Contínua</button>
+        <button class="btn" aria-pressed="false" data-tab="1">Forat</button>
+        <button class="btn" aria-pressed="false" data-tab="2">Salt</button>
+        <button class="btn" aria-pressed="false" data-tab="3">Punt desplaçat</button>
+      </div>
+      <p id="contTxt" class="note"></p>
+    </div>
+    <div class="fig"><canvas id="cvCont" aria-label="Gràfica de l'exemple seleccionat a x=2"></canvas>
+      <p class="cap">Estudiem el punt \(x=2\). Cercle ple: valor de la funció. Cercle buit: punt que no hi pertany.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="tipus" data-sec="3 · Continuïtat" data-title="Tipus de discontinuïtat" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.2 · Continuïtat</p>
+  <h2>Tipus de discontinuïtat: mira els límits laterals</h2>
+  <div class="cards3">
+    <div class="card"><canvas id="cvT1" aria-label="Discontinuïtat evitable"></canvas>
+      <h3>Evitable</h3>
+      <p>Els laterals existeixen, són finits i <b>iguals</b>, però \(f(a)\) no existeix o és diferent.</p>
+      <div class="mathblock">\[\class{lt}{\lm{a^-}f}=\class{rt}{\lm{a^+}f}=L\neq f(a)\]</div>
+      <p class="muted small">S’arregla redefinint un sol punt.</p></div>
+    <div class="card"><canvas id="cvT2" aria-label="Discontinuïtat de salt finit"></canvas>
+      <h3>Inevitable de salt finit</h3>
+      <p>Els laterals són finits però <b>diferents</b>. El salt és la diferència.</p>
+      <div class="mathblock">\[\class{lt}{\lm{a^-}f}=L_1\neq L_2=\class{rt}{\lm{a^+}f}\]</div>
+      <p class="muted small">Salt \(=|L_2-L_1|\).</p></div>
+    <div class="card"><canvas id="cvT3" aria-label="Discontinuïtat de salt infinit"></canvas>
+      <h3>Inevitable de salt infinit</h3>
+      <p>Almenys un lateral és \(\pm\infty\). Hi ha una <span class="A">asímptota vertical</span>.</p>
+      <div class="mathblock">\[\class{lt}{\lm{a^-}f}=\pm\infty\ \ \text{o}\ \ \class{rt}{\lm{a^+}f}=\pm\infty\]</div>
+      <p class="muted small">Típic dels zeros del denominador.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="elementals" data-sec="3 · Continuïtat" data-title="Funcions elementals" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.3 · Continuïtat</p>
+  <h2>On són contínues les funcions que coneixem</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Funció</th><th>És contínua a…</th><th>Punts on cal mirar</th></tr>
+    <tr><td>Polinomis</td><td>tot \(\R\)</td><td>cap</td></tr>
+    <tr><td>Racionals \(\dfrac{P(x)}{Q(x)}\)</td><td>\(\R\) excepte on \(Q(x)=0\)</td><td>zeros del denominador</td></tr>
+    <tr><td>Arrels d’índex parell \(\sqrt{g(x)}\)</td><td>on \(g(x)\ge 0\)</td><td>extrems del domini</td></tr>
+    <tr><td>Exponencials \(a^{x}\), \(e^{x}\)</td><td>tot \(\R\)</td><td>cap</td></tr>
+    <tr><td>Logaritmes \(\log g(x)\)</td><td>on \(g(x)>0\)</td><td>extrems del domini</td></tr>
+    <tr><td>Definides a trossos</td><td>cada tros, segons el seu tipus</td><td><b>els punts de canvi</b></td></tr>
+  </table></div>
+  <div class="cols even">
+    <div class="def"><span class="tag">Exemple</span>
+      <p>\(f(x)=\dfrac{x+1}{x^2-5x+6}\). Com que \(x^2-5x+6=(x-2)(x-3)\), \(f\) és contínua a \(\R-\{2,\,3\}\). En tots dos punts surt \(\frac{k}{0}\): discontinuïtats de salt infinit.</p></div>
+    <div class="note"><b>Estratègia:</b> per estudiar la continuïtat d’una funció, fes la llista de punts sospitosos (zeros del denominador, extrems del domini i punts de canvi de definició) i estudia només aquests.</div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="trossos" data-sec="3 · Continuïtat" data-title="Funcions a trossos" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.4 · Continuïtat</p>
+  <h2>Continuïtat d’una funció definida a trossos</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="mathblock">\[f(x)=\begin{cases}x+2 & \text{si } x\lt -1\\ x^2 & \text{si } -1\le x\le 2\\ 8-x & \text{si } x>2\end{cases}\]</div>
+      <p>Cada tros és un polinomi, per tant \(f\) és contínua dins de cada interval. Només cal estudiar els punts de canvi: \(x=-1\) i \(x=2\).</p>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">En x = −1</span>\(f(-1)=(-1)^2=1\); &nbsp;\(\class{lt}{\lm{-1^-}(x+2)=1}\); &nbsp;\(\class{rt}{\lm{-1^+}x^2=1}\). Tot coincideix ⟹ <span class="okc">contínua</span>.</div>
+        <div class="step"><span class="sn">En x = 2</span>\(f(2)=4\); &nbsp;\(\class{lt}{\lm{2^-}x^2=4}\); &nbsp;\(\class{rt}{\lm{2^+}(8-x)=6}\). Laterals diferents ⟹ <span class="badc">discontinuïtat inevitable de salt finit</span> (salt de 2).</div>
+        <div class="step"><span class="sn">Conclusió</span>\(f\) és contínua a \(\R-\{2\}\).</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvTrossos" aria-label="Gràfica de la funció a trossos amb un salt a x=2"></canvas>
+      <p class="cap">A \(x=-1\) els trossos s’enganxen; a \(x=2\) hi ha un salt.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="parametre" data-sec="3 · Continuïtat" data-title="Trobar un paràmetre" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.5 · Continuïtat</p>
+  <h2>Quin valor ha de tenir a perquè f sigui contínua?</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="mathblock">\[f(x)=\begin{cases}x^2+a & \text{si } x\lt 1\\ 2x+3 & \text{si } x\ge 1\end{cases}\]</div>
+      <p><b>Prova-ho tu:</b> mou el control fins que la gràfica no tingui salt.</p>
+      <div class="tw"><table class="t">
+        <tr><td class="L">\(\lm{1^-}(x^2+a)=1+a\)</td><td class="num L" id="pL">= 2</td></tr>
+        <tr><td class="R">\(\lm{1^+}(2x+3)=5=f(1)\)</td><td class="num R">= 5</td></tr>
+      </table></div>
+      <p><span class="pill" id="pStatus">Salt de 3</span></p>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Mètode</span>Imposem que els dos laterals siguin iguals (i iguals a \(f(1)\)): \(\ 1+a=5\ \Rightarrow\ a=4\).</div>
+        <div class="row"><button class="btn" data-next-step>Mostra la solució</button></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvParam" aria-label="Gràfica de la funció a trossos segons el paràmetre a"></canvas>
+      <div class="ctrl"><label for="rParam">a</label><input type="range" id="rParam" min="-2" max="8" step="0.5" value="1"><output id="oParam">a = 1</output></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="dosparam" data-sec="3 · Continuïtat" data-title="Dos paràmetres" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.6 · Continuïtat</p>
+  <h2>Dos paràmetres, dos punts de canvi: un sistema</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="mathblock">\[f(x)=\begin{cases}ax+1 & \text{si } x\lt 1\\ x^2+b & \text{si } 1\le x\lt 3\\ 2x & \text{si } x\ge 3\end{cases}\]</div>
+      <p>Cada punt de canvi dona una equació. Amb dues equacions i dues incògnites tenim un sistema, com al tema 2.</p>
+      <div class="tw"><table class="t">
+        <tr><th>Punt</th><th>Condició</th><th>Ara</th></tr>
+        <tr><td>\(x=1\)</td><td>\(a+1=1+b\)</td><td><span class="pill" id="s1">—</span></td></tr>
+        <tr><td>\(x=3\)</td><td>\(9+b=6\)</td><td><span class="pill" id="s3">—</span></td></tr>
+      </table></div>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Equació en x = 3</span>\(9+b=6\ \Rightarrow\ b=-3\)</div>
+        <div class="step"><span class="sn">Equació en x = 1</span>\(a+1=1+b\ \Rightarrow\ a=b=-3\)</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvDos" aria-label="Gràfica amb dos paràmetres a i b"></canvas>
+      <div class="ctrl"><label for="rA">a</label><input type="range" id="rA" min="-6" max="4" step="0.5" value="1"><output id="oA">a = 1</output></div>
+      <div class="ctrl"><label for="rB">b</label><input type="range" id="rB" min="-6" max="4" step="0.5" value="1"><output id="oB">b = 1</output></div>
+      <p class="cap" id="capDos"></p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="quizC" data-sec="3 · Continuïtat" data-title="Comprova-ho: continuïtat" hidden>
+<div class="wrap">
+  <p class="eyebrow">3.7 · Comprova-ho</p>
+  <h2>Exercicis: continuïtat</h2>
+  <div class="qgrid">
+    <div class="q mc" data-ok="2"><div class="qh"><span class="qn">Exercici 1</span></div>
+      <div class="qt">\(f(x)=\begin{cases}x^2 & x\lt 1\\ x+2 & x\ge1\end{cases}\) en \(x=1\) és…</div>
+      <canvas id="cvQ1" aria-label="Gràfica de l'exercici 1"></canvas>
+      <div class="mcopts"><button data-v="1">Contínua</button><button data-v="0">Evitable</button><button data-v="2">Salt finit</button><button data-v="3">Salt infinit</button></div>
+      <div class="sol" hidden>\(\class{lt}{\lm{1^-}x^2=1}\), \(\class{rt}{\lm{1^+}(x+2)=3}\). Finits i diferents ⟹ salt finit (de 2).</div></div>
+    <div class="q mc" data-ok="0"><div class="qh"><span class="qn">Exercici 2</span></div>
+      <div class="qt">\(f(x)=\dfrac{x^2-1}{x-1}\) en \(x=1\) té una discontinuïtat…</div>
+      <div class="mcopts"><button data-v="0">Evitable</button><button data-v="2">Salt finit</button><button data-v="3">Salt infinit</button></div>
+      <div class="sol" hidden>\(f(1)\) no existeix, però \(\lm{1}(x+1)=2\). El límit existeix ⟹ evitable.</div></div>
+    <div class="q mc" data-ok="3"><div class="qh"><span class="qn">Exercici 3</span></div>
+      <div class="qt">\(f(x)=\dfrac{x+2}{x-3}\) en \(x=3\) té una discontinuïtat…</div>
+      <div class="mcopts"><button data-v="0">Evitable</button><button data-v="2">Salt finit</button><button data-v="3">Salt infinit</button></div>
+      <div class="sol" hidden>Surt \(\frac{5}{0}\): els laterals són \(\pm\infty\) ⟹ salt infinit (asímptota vertical \(x=3\)).</div></div>
+    <div class="q mc" data-ok="1"><div class="qh"><span class="qn">Exercici 4</span></div>
+      <div class="qt">\(f(x)=\begin{cases}2x-1 & x\le 2\\ x^2-1 & x>2\end{cases}\) en \(x=2\) és…</div>
+      <div class="mcopts"><button data-v="1">Contínua</button><button data-v="0">Evitable</button><button data-v="2">Salt finit</button></div>
+      <div class="sol" hidden>\(f(2)=3\), \(\class{lt}{\lm{2^-}=3}\), \(\class{rt}{\lm{2^+}=4-1=3}\) ⟹ contínua.</div></div>
+    <div class="q" data-ans="5"><div class="qh"><span class="qn">Exercici 5 · k = ?</span></div>
+      <div class="qt">Troba \(k\) perquè sigui contínua: \(f(x)=\begin{cases}kx-1 & x\lt 2\\ x^2+k & x\ge2\end{cases}\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(2k-1=4+k\ \Rightarrow\ k=5\).</div></div>
+    <div class="q" data-ans="5"><div class="qh"><span class="qn">Exercici 6 · m = ?</span></div>
+      <div class="qt">Troba \(m\) perquè sigui contínua: \(f(x)=\begin{cases}mx^2 & x\le -1\\ 2x+7 & x>-1\end{cases}\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(f(-1)=m\) i \(\lm{-1^+}(2x+7)=5\) ⟹ \(m=5\).</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 4. ASÍMPTOTES ============ -->
+<section class="slide" id="av" data-sec="4 · Asímptotes" data-title="Asímptota vertical" hidden>
+<div class="wrap">
+  <p class="eyebrow">4.1 · Asímptotes</p>
+  <h2>Asímptota vertical</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="def"><span class="tag">Definició</span>
+        <p>La recta \(\as{x=a}\) és asímptota vertical de \(f\) si almenys un límit lateral és infinit:</p>
+        <div class="mathblock">\[\class{lt}{\lm{a^-}f(x)=\pm\infty}\quad\text{o}\quad\class{rt}{\lm{a^+}f(x)=\pm\infty}\]</div></div>
+      <p><b>On buscar-les:</b> en una funció racional, als zeros del denominador que <b>no</b> desapareixen en simplificar.</p>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Exemple</span>\(f(x)=\dfrac{x-2}{x^2-4}\). Zeros del denominador: \(x=2\) i \(x=-2\).</div>
+        <div class="step"><span class="sn">En x = 2</span>Surt \(\frac00\). Simplifiquem: \(\dfrac{x-2}{(x-2)(x+2)}=\dfrac{1}{x+2}\to\dfrac14\). <b>No</b> és asímptota: és un forat (evitable).</div>
+        <div class="step"><span class="sn">En x = −2</span>Surt \(\frac{-4}{0}\): \(\class{lt}{\lm{-2^-}=-\infty}\), \(\class{rt}{\lm{-2^+}=+\infty}\). <span class="A">AV: \(x=-2\)</span>.</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvAV" aria-label="Gràfica de (x−2)/(x²−4) amb asímptota x=−2 i forat a x=2"></canvas>
+      <p class="cap">La gràfica no talla mai una asímptota vertical (en \(x=a\) la funció no existeix).</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="ah" data-sec="4 · Asímptotes" data-title="Asímptota horitzontal" hidden>
+<div class="wrap">
+  <p class="eyebrow">4.2 · Asímptotes</p>
+  <h2>Asímptota horitzontal</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="def"><span class="tag">Definició</span>
+        <p>La recta \(\as{y=L}\) és asímptota horitzontal si \(\displaystyle\lim_{x\to+\infty}f(x)=L\) o \(\displaystyle\lim_{x\to-\infty}f(x)=L\), amb \(L\) un nombre.</p></div>
+      <p>En les racionals \(\frac{P}{Q}\) és la regla dels graus: si grau P &lt; grau Q, \(y=0\); si són iguals, \(y=\frac{a}{b}\) (coeficients principals); si grau P &gt; grau Q, no n’hi ha.</p>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Exemple</span>\(f(x)=\dfrac{2x^2-3}{x^2+1}\): graus iguals ⟹ \(\as{y=2}\).</div>
+        <div class="step"><span class="sn">Posició relativa</span>\(f(x)-2=\dfrac{2x^2-3-2x^2-2}{x^2+1}=\dfrac{-5}{x^2+1}\lt 0\): la gràfica queda sempre <b>per sota</b> de l’asímptota.</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+      <p class="note">Una funció <b>sí</b> que pot tallar la seva asímptota horitzontal en algun punt. Una vertical, mai.</p>
+    </div>
+    <div class="fig"><canvas id="cvAH" aria-label="Gràfica de (2x²−3)/(x²+1) amb asímptota y=2"></canvas>
+      <p class="cap">Quan \(x\to\pm\infty\) la corba s’enganxa a \(y=2\) per sota.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="ao" data-sec="4 · Asímptotes" data-title="Asímptota obliqua" hidden>
+<div class="wrap">
+  <p class="eyebrow">4.3 · Asímptotes</p>
+  <h2>Asímptota obliqua</h2>
+  <div class="cols">
+    <div class="txt">
+      <div class="def"><span class="tag">Definició</span>
+        <p>La recta \(\as{y=mx+n}\) (\(m\neq0\)) és asímptota obliqua si</p>
+        <div class="mathblock">\[m=\lim_{x\to\infty}\frac{f(x)}{x},\qquad n=\lim_{x\to\infty}\big(f(x)-mx\big)\]</div>
+        <p>són tots dos finits.</p></div>
+      <p>En les racionals apareix quan <b>grau P = grau Q + 1</b>. Truc ràpid: divideix \(P\) entre \(Q\); el quocient és l’asímptota. Si hi ha horitzontal, no hi ha obliqua (pel mateix costat).</p>
+      <div class="steps" data-steps>
+        <div class="step"><span class="sn">Exemple</span>\(f(x)=\dfrac{x^2+1}{x-1}\) (grau 2 = grau 1 + 1).</div>
+        <div class="step"><span class="sn">Pendent m</span>\(m=\displaystyle\lim_{x\to\infty}\frac{x^2+1}{x^2-x}=1\)</div>
+        <div class="step"><span class="sn">Ordenada n</span>\(n=\displaystyle\lim_{x\to\infty}\left(\frac{x^2+1}{x-1}-x\right)=\lim_{x\to\infty}\frac{x+1}{x-1}=1\) ⟹ \(\as{y=x+1}\)</div>
+        <div class="step"><span class="sn">Comprovació per divisió</span>\(x^2+1=(x-1)(x+1)+2\), és a dir, \(f(x)=\as{x+1}+\dfrac{2}{x-1}\). A més, \(\as{x=1}\) és AV.</div>
+        <div class="row"><button class="btn" data-next-step>Mostra el pas següent</button><button class="linkbtn" data-all-steps>Mostra-ho tot</button></div>
+      </div>
+    </div>
+    <div class="fig"><canvas id="cvAO" aria-label="Gràfica de (x²+1)/(x−1) amb asímptotes x=1 i y=x+1"></canvas>
+      <p class="cap">El terme \(\frac{2}{x-1}\) tendeix a 0: per això la corba s’apropa a la recta.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="explorador" data-sec="4 · Asímptotes" data-title="Explorador d’asímptotes" hidden>
+<div class="wrap">
+  <p class="eyebrow">4.4 · Laboratori</p>
+  <h2>Explorador d’asímptotes</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Escriu els coeficients de \(f(x)=\dfrac{P(x)}{Q(x)}\) (fins a grau 2) i mira què passa. Abans de mirar el resultat, intenta endevinar-lo!</p>
+      <div class="frac-in" aria-label="Coeficients de la funció">
+        <div class="pl"><span>P(x) =</span><input id="ea2" type="number" step="any" value="1" aria-label="coeficient de x² del numerador">x² +<input id="ea1" type="number" step="any" value="0" aria-label="coeficient de x del numerador">x +<input id="ea0" type="number" step="any" value="1" aria-label="terme independent del numerador"></div>
+        <div class="bar"></div>
+        <div class="pl"><span>Q(x) =</span><input id="eb2" type="number" step="any" value="0" aria-label="coeficient de x² del denominador">x² +<input id="eb1" type="number" step="any" value="1" aria-label="coeficient de x del denominador">x +<input id="eb0" type="number" step="any" value="-1" aria-label="terme independent del denominador"></div>
+      </div>
+      <div class="row" id="presets">
+        <span class="muted small">Exemples:</span>
+        <button class="sym" data-p="1,0,1|0,1,-1">\(\frac{x^2+1}{x-1}\)</button>
+        <button class="sym" data-p="0,2,1|0,1,-3">\(\frac{2x+1}{x-3}\)</button>
+        <button class="sym" data-p="0,1,-2|1,0,-4">\(\frac{x-2}{x^2-4}\)</button>
+        <button class="sym" data-p="1,0,-1|1,0,-4">\(\frac{x^2-1}{x^2-4}\)</button>
+        <button class="sym" data-p="0,0,3|1,0,1">\(\frac{3}{x^2+1}\)</button>
+        <button class="sym" data-p="1,0,0|1,-2,1">\(\frac{x^2}{(x-1)^2}\)</button>
+      </div>
+      <div class="res" id="exRes"></div>
+    </div>
+    <div class="fig"><canvas id="cvEx" aria-label="Gràfica de la funció introduïda amb les seves asímptotes"></canvas>
+      <div class="legend"><span style="--c:var(--curve)">f(x)</span><span class="d" style="--c:var(--asym)">asímptotes</span></div></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="quizD" data-sec="4 · Asímptotes" data-title="Comprova-ho: asímptotes" hidden>
+<div class="wrap">
+  <p class="eyebrow">4.5 · Comprova-ho</p>
+  <h2>Exercicis: asímptotes</h2>
+  <div class="qgrid">
+    <div class="q" data-ans="4"><div class="qh"><span class="qn">Exercici 1 · AV: x = ?</span></div><div class="qt">\(f(x)=\dfrac{3x}{x-4}\)</div><div class="ans"></div>
+      <div class="sol" hidden>El denominador s’anul·la a \(x=4\) i el numerador no (dona 12) ⟹ AV \(x=4\).</div></div>
+    <div class="q" data-ans="3"><div class="qh"><span class="qn">Exercici 2 · AH: y = ?</span></div><div class="qt">\(f(x)=\dfrac{3x}{x-4}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Graus iguals: \(y=\frac31=3\).</div></div>
+    <div class="q" data-ans="5/2"><div class="qh"><span class="qn">Exercici 3 · AH: y = ?</span></div><div class="qt">\(f(x)=\dfrac{5x^2-1}{2x^2+x}\)</div><div class="ans"></div>
+      <div class="sol" hidden>Graus iguals: \(y=\frac52\).</div></div>
+    <div class="q" data-ans="2"><div class="qh"><span class="qn">Exercici 4 · AO: y = x + n, n = ?</span></div><div class="qt">\(f(x)=\dfrac{x^2+3x}{x+1}\)</div><div class="ans"></div>
+      <div class="sol" hidden>\(x^2+3x=(x+1)(x+2)-2\) ⟹ \(f(x)=x+2-\frac{2}{x+1}\) ⟹ AO \(y=x+2\).</div></div>
+    <div class="q mc" data-ok="1"><div class="qh"><span class="qn">Exercici 5</span></div><div class="qt">Quantes asímptotes verticals té \(f(x)=\dfrac{x+1}{x^2-1}\)?</div>
+      <div class="mcopts"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button></div>
+      <div class="sol" hidden>\(\dfrac{x+1}{(x-1)(x+1)}=\dfrac{1}{x-1}\). En \(x=-1\) hi ha un forat; només \(x=1\) és AV.</div></div>
+    <div class="q mc" data-ok="b"><div class="qh"><span class="qn">Exercici 6</span></div><div class="qt">\(f(x)=\dfrac{x^3}{x^2+1}\) té…</div>
+      <div class="mcopts"><button data-v="a">AH \(y=0\)</button><button data-v="b">AO \(y=x\)</button><button data-v="c">AV \(x=\pm1\)</button><button data-v="d">cap asímptota</button></div>
+      <div class="sol" hidden>Grau 3 = grau 2 + 1 ⟹ obliqua. \(x^3=(x^2+1)\,x-x\) ⟹ \(y=x\). El denominador no s’anul·la mai: no hi ha AV.</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 5. PRACTICA ============ -->
+<section class="slide" id="aparcament" data-sec="5 · Pràctica" data-title="Repte 1: l’aparcament" hidden>
+<div class="wrap">
+  <p class="eyebrow">5.1 · Repte tipus PAU</p>
+  <h2>Repte 1: la tarifa d’un aparcament</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Un aparcament cobra un preu \(P(t)\), en euros, segons les hores \(t\) d’estada:</p>
+      <div class="mathblock">\[P(t)=\begin{cases}3t & \text{si } 0\lt t\le 2\\ at+2 & \text{si } 2\lt t\le 8\\ 26 & \text{si } t>8\end{cases}\]</div>
+      <div class="q" data-ans="2"><div class="qh"><span class="qn">a) Valor de a perquè P sigui contínua a t = 2</span></div><div class="ans"></div>
+        <div class="sol" hidden>\(\class{lt}{\lim_{t\to2^-}3t=6}\), \(\class{rt}{\lim_{t\to2^+}(at+2)=2a+2}\). \(\ 2a+2=6\Rightarrow a=2\).</div></div>
+      <div class="q mc" data-ok="2"><div class="qh"><span class="qn">b) Amb a = 2, què passa a t = 8?</span></div>
+        <div class="mcopts"><button data-v="1">Contínua</button><button data-v="0">Evitable</button><button data-v="2">Salt finit</button><button data-v="3">Salt infinit</button></div>
+        <div class="sol" hidden>\(\class{lt}{\lim_{t\to8^-}(2t+2)=18}\) i \(\class{rt}{\lim_{t\to8^+}26=26}\): salt finit de 8 €. <b>Interpretació:</b> qui supera les 8 hores passa a pagar de cop la tarifa de dia complet, 8 € més.</div></div>
+      <div class="q" data-ans="12"><div class="qh"><span class="qn">c) Quant paga qui hi està 5 hores?</span></div><div class="ans"></div>
+        <div class="sol" hidden>\(5\in(2,8]\): \(P(5)=2\cdot5+2=12\) €.</div></div>
+    </div>
+    <div class="fig"><canvas id="cvPark" aria-label="Gràfica de la tarifa de l'aparcament"></canvas>
+      <p class="cap">Gràfica amb \(a=2\). Eix horitzontal: hores; vertical: euros.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="cost" data-sec="5 · Pràctica" data-title="Repte 2: el cost mitjà" hidden>
+<div class="wrap">
+  <p class="eyebrow">5.2 · Repte tipus PAU</p>
+  <h2>Repte 2: el cost mitjà de producció</h2>
+  <div class="cols">
+    <div class="txt">
+      <p>Una empresa calcula que el cost mitjà per unitat (en €), quan fabrica \(x\) milers d’unitats, és</p>
+      <div class="mathblock">\[C(x)=\frac{4x+30}{x+2},\qquad x\ge0\]</div>
+      <div class="q mc" data-ok="y"><div class="qh"><span class="qn">a) És contínua a [0, +∞)?</span></div>
+        <div class="mcopts"><button data-v="y">Sí</button><button data-v="n">No</button></div>
+        <div class="sol" hidden>És racional i només falla on \(x+2=0\), és a dir, \(x=-2\), que queda fora de \([0,+\infty)\). Per tant, és contínua.</div></div>
+      <div class="q" data-ans="15"><div class="qh"><span class="qn">b) C(0): cost mitjà inicial</span></div><div class="ans"></div>
+        <div class="sol" hidden>\(C(0)=\frac{30}{2}=15\) €.</div></div>
+      <div class="q" data-ans="4"><div class="qh"><span class="qn">c) Límit quan x → +∞</span></div><div class="ans"></div>
+        <div class="sol" hidden>Graus iguals: \(\frac41=4\). <b>Interpretació:</b> amb una producció molt gran, el cost per unitat s’apropa a 4 €, però no hi arriba mai: \(C(x)-4=\frac{22}{x+2}>0\). La recta \(\as{y=4}\) és AH.</div></div>
+    </div>
+    <div class="fig"><canvas id="cvCost" aria-label="Gràfica del cost mitjà C(x) amb asímptota y=4"></canvas>
+      <p class="cap">Fora del context, \(C\) tindria també l’AV \(x=-2\), però no forma part del domini \(x\ge0\).</p></div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="generador" data-sec="5 · Pràctica" data-title="Generador d’exercicis" hidden>
+<div class="wrap">
+  <p class="eyebrow">5.3 · Pràctica infinita</p>
+  <h2>Generador d’exercicis</h2>
+  <p class="lead">Cada vegada que prems «Nou exercici» surt un enunciat diferent. Intenta fer una ratxa de 5 encerts seguits.</p>
+  <div class="row" data-gen-types>
+    <button class="btn" aria-pressed="true" data-t="all">Tots</button>
+    <button class="btn" aria-pressed="false" data-t="inf">Límits a l’infinit</button>
+    <button class="btn" aria-pressed="false" data-t="zz">0/0</button>
+    <button class="btn" aria-pressed="false" data-t="par">Paràmetres</button>
+    <button class="btn" aria-pressed="false" data-t="asi">Asímptotes</button>
+  </div>
+  <div class="cols even">
+    <div class="q" id="gen">
+      <div class="qh"><span class="qn" id="genKind">Exercici</span><span class="pill" id="genStreak">Ratxa: 0</span></div>
+      <p id="genAsk" class="small muted"></p>
+      <div class="qt" id="genQ" style="font-size:1.1rem"></div>
+      <div class="ans" id="genAns"></div>
+      <div class="sol" id="genSol" hidden></div>
+      <div class="row"><button class="btn primary" id="genNew">Nou exercici ↻</button></div>
+    </div>
+    <div class="note">
+      <h3 style="margin-bottom:6px">Com escriure la resposta</h3>
+      <ul class="clean small">
+        <li>Fraccions amb barra: <span class="num">-3/4</span></li>
+        <li>Decimals amb coma o punt: <span class="num">2,5</span></li>
+        <li>Infinit: botons <span class="num">+∞</span> / <span class="num">−∞</span>, o escriu <span class="num">inf</span>, <span class="num">-inf</span></li>
+        <li>No existeix: botó <span class="num">∄</span></li>
+      </ul>
+      <p class="small" style="margin-top:8px">Encerts en aquesta sessió: <b id="genTotal">0</b></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="slide" id="resum" data-sec="5 · Pràctica" data-title="Resum del tema" hidden>
+<div class="wrap">
+  <p class="eyebrow">5.4 · Resum</p>
+  <h2>Tot el tema en una pàgina</h2>
+  <div class="sum">
+    <div class="card"><h3>Límit en un punt</h3>
+      <p>1. Substitueix. 2. Si surt \(\frac{k}{0}\): laterals i signe → \(\pm\infty\). 3. Si surt \(\frac00\): factoritza o conjugat, simplifica i torna a substituir.</p>
+      <p>Existeix ⟺ \(\class{lt}{\lm{a^-}}=\class{rt}{\lm{a^+}}\).</p></div>
+    <div class="card"><h3>Límits a l’infinit</h3>
+      <p>Polinomis: mana el grau més alt. Quocients \(\frac PQ\): grau P &lt; Q → 0; = → quocient de coeficients principals; &gt; → \(\pm\infty\).</p>
+      <p>\(\infty-\infty\): denominador comú o conjugat.</p></div>
+    <div class="card"><h3>Continuïtat en x = a</h3>
+      <p>① existeix \(f(a)\) ② existeix \(\lm{a}f\) ③ són iguals.</p>
+      <p>A trossos: estudia els punts de canvi. Paràmetres: iguala els laterals (una equació per punt).</p></div>
+    <div class="card"><h3>Discontinuïtats</h3>
+      <p><b>Evitable</b>: laterals iguals i finits, però ≠ \(f(a)\) o \(f(a)\) no existeix.<br><b>Salt finit</b>: laterals finits i diferents.<br><b>Salt infinit</b>: algun lateral \(\pm\infty\).</p></div>
+    <div class="card"><h3>Asímptotes</h3>
+      <p><b class="A">AV</b> \(x=a\): \(\lm{a^\pm}f=\pm\infty\) (zeros de Q que no se simplifiquen).<br>
+      <b class="A">AH</b> \(y=L\): \(\lim_{x\to\pm\infty}f=L\).<br>
+      <b class="A">AO</b> \(y=mx+n\): \(m=\lim\frac{f}{x}\), \(n=\lim(f-mx)\); grau P = grau Q + 1.</p></div>
+    <div class="card"><h3>Errors típics a l’examen</h3>
+      <p>Dir que \(\frac{k}{0}\) és indeterminació. Oblidar comprovar \(f(a)\). Donar AV en un punt on el factor se simplifica. Posar AH i AO pel mateix costat.</p></div>
+  </div>
+  <div class="row"><button class="btn" data-go="index">Torna a l’índex</button><button class="btn primary" data-go="generador">Practica una mica més ↻</button></div>
+</div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Navegació de diapositives">
+  <button class="btn" id="prev" aria-label="Diapositiva anterior">◂ Anterior</button>
+  <span class="hint">← → per navegar</span>
+  <span class="count" id="count">1 / 28</span>
+  <button class="btn primary" id="next" aria-label="Diapositiva següent">Següent ▸</button>
+</nav>
+
+<div class="menu" id="menu" hidden role="dialog" aria-label="Índex de diapositives">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><h3>Índex</h3><button class="iconbtn" id="menuClose">Tanca ✕</button></div>
+    <div id="menuList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ================= utilities ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement;
+const tok=n=>getComputedStyle(root).getPropertyValue('--'+n).trim()||'#888';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d=4)=>{ if(!isFinite(v)) return '—'; if(Math.abs(v)>=1e5) return (v<0?'−':'')+Math.abs(v).toExponential(2).replace('.',',').replace('e+','·10^'); return v.toFixed(d).replace('.',',').replace('-','−'); };
+const fmtS=v=>{ const r=Math.round(v*1000)/1000; return String(r).replace('.',',').replace('-','−'); };
+
+function typeset(el){
+  const M=window.MathJax;
+  if(M && M.typesetPromise && M.startup && M.startup.promise){
+    M.startup.promise=M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{});
+  }
+}
+function setMath(el,html){
+  const M=window.MathJax;
+  if(M && M.typesetClear){ try{M.typesetClear([el]);}catch(e){} }
+  el.innerHTML=html; typeset(el);
+}
+
+/* ================= plotting ================= */
+const plots=[];
+function niceStep(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function col(c){ return c && c[0]!=='#' && c.indexOf('(')<0 ? tok(c) : (c||tok('curve')); }
+function tickLabel(v,step){ const d=Math.max(0,-Math.floor(Math.log10(step)+1e-9)); return (+v.toFixed(d)).toString().replace('.',',').replace('-','−'); }
+
+function render(cv,c){
+  const W=cv.clientWidth,H=cv.clientHeight; if(!W||!H) return;
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  const [x0,x1]=c.x,[y0,y1]=c.y;
+  const X=x=>(x-x0)/(x1-x0)*W, Y=y=>H-(y-y0)/(y1-y0)*H;
+  g.fillStyle=tok('paper'); g.fillRect(0,0,W,H);
+  const small=W<360;
+  const sx=c.sx||niceStep((x1-x0)/Math.max(4,W/(small?55:70))), sy=c.sy||niceStep((y1-y0)/Math.max(4,H/(small?40:50)));
+  // grid
+  g.lineWidth=1; g.strokeStyle=tok('gridline'); g.beginPath();
+  for(let i=Math.ceil(x0/sx);i*sx<=x1+1e-9;i++){const px=Math.round(X(i*sx))+.5;g.moveTo(px,0);g.lineTo(px,H);}
+  for(let i=Math.ceil(y0/sy);i*sy<=y1+1e-9;i++){const py=Math.round(Y(i*sy))+.5;g.moveTo(0,py);g.lineTo(W,py);}
+  g.stroke();
+  // axes
+  const ax=(y0<0&&y1>0)?Y(0):(y0>=0?H-1:1), ay=(x0<0&&x1>0)?X(0):(x0>=0?1:W-1);
+  g.strokeStyle=tok('axis'); g.lineWidth=1.3; g.beginPath(); g.moveTo(0,Math.round(ax)+.5); g.lineTo(W,Math.round(ax)+.5); g.moveTo(Math.round(ay)+.5,0); g.lineTo(Math.round(ay)+.5,H); g.stroke();
+  // tick labels
+  if(!c.noLabels){
+    g.fillStyle=tok('muted'); g.font=(small?10:11.5)+'px "JetBrains Mono", ui-monospace, monospace';
+    g.textAlign='center'; g.textBaseline='top';
+    const ly=Math.min(Math.max(ax+4,2),H-16);
+    for(let i=Math.ceil(x0/sx);i*sx<=x1+1e-9;i++){ const v=i*sx; if(Math.abs(v)<1e-12) continue; const px=X(v); if(px<10||px>W-10) continue; g.fillText(tickLabel(v,sx),px,ly); }
+    g.textAlign='right'; g.textBaseline='middle';
+    const lx=Math.min(Math.max(ay-5,30),W-4);
+    for(let i=Math.ceil(y0/sy);i*sy<=y1+1e-9;i++){ const v=i*sy; if(Math.abs(v)<1e-12) continue; const py=Y(v); if(py<8||py>H-8) continue; g.fillText(tickLabel(v,sy),lx,py); }
+    if(x0<0&&x1>0&&y0<0&&y1>0){g.textAlign='right';g.textBaseline='top';g.fillText('0',ay-4,ax+4);}
+    if(c.xname){g.textAlign='right';g.textBaseline='bottom';g.fillText(c.xname,W-4,ax-4);}
+    if(c.yname){g.textAlign='left';g.textBaseline='top';g.fillText(c.yname,ay+5,4);}
+  }
+  // asymptotes
+  g.save(); g.setLineDash([7,6]); g.lineWidth=1.8; g.strokeStyle=tok('asym'); g.fillStyle=tok('asym');
+  g.font='600 '+(small?11:12.5)+'px "JetBrains Mono", ui-monospace, monospace';
+  (c.va||[]).forEach(a=>{const px=X(a.x);g.beginPath();g.moveTo(px,0);g.lineTo(px,H);g.stroke(); if(a.label){g.textAlign=px>W-90?'right':'left';g.textBaseline='top';g.fillText(a.label,px+(px>W-90?-6:6),6);}});
+  (c.ha||[]).forEach(a=>{const py=Y(a.y);g.beginPath();g.moveTo(0,py);g.lineTo(W,py);g.stroke(); if(a.label){g.textAlign='left';g.textBaseline=py<20?'top':'bottom';g.fillText(a.label,8,py+(py<20?4:-4));}});
+  (c.ob||[]).forEach(a=>{g.beginPath();g.moveTo(X(x0),Y(a.m*x0+a.n));g.lineTo(X(x1),Y(a.m*x1+a.n));g.stroke(); if(a.label){ let lx=x1-(x1-x0)*0.04, ly=a.m*lx+a.n; if(ly>y1){ly=y1-(y1-y0)*0.04;lx=(ly-a.n)/a.m;} if(ly<y0){ly=y0+(y1-y0)*0.04;lx=(ly-a.n)/a.m;} g.textAlign='right';g.textBaseline='bottom';g.fillText(a.label,X(lx)-6,Y(ly)-4);} });
+  g.restore();
+  // segments (guides, gaps)
+  (c.segs||[]).forEach(s=>{g.save();g.strokeStyle=col(s.color);g.lineWidth=s.width||1.5;if(s.dash)g.setLineDash(s.dash);g.beginPath();g.moveTo(X(s.x1),Y(s.y1));g.lineTo(X(s.x2),Y(s.y2));g.stroke();g.restore();});
+  // functions
+  (c.fns||[]).forEach(fn=>{
+    let a=Math.max(x0,fn.from??-Infinity), b=Math.min(x1,fn.to??Infinity);
+    if(fn.upto!=null) b=Math.min(b,fn.upto);
+    if(!(b>a)) return;
+    g.save(); g.strokeStyle=col(fn.color); g.lineWidth=fn.width||2.6; g.lineJoin='round'; g.lineCap='round'; if(fn.dash) g.setLineDash(fn.dash); if(fn.alpha) g.globalAlpha=fn.alpha;
+    const n=Math.max(300,Math.round((X(b)-X(a))*2)); let pen=false, prev=null; g.beginPath();
+    for(let i=0;i<=n;i++){
+      const x=a+(b-a)*i/n, y=fn.f(x);
+      if(!isFinite(y)){pen=false;prev=null;continue;}
+      const py=Y(y);
+      if(prev!==null && Math.abs(py-prev)>H && (py<0||py>H) && (prev<0||prev>H) && ((py<0)!==(prev<0))) pen=false;
+      const cy=Math.max(-3*H,Math.min(4*H,py));
+      if(!pen){g.moveTo(X(x),cy);pen=true;} else g.lineTo(X(x),cy);
+      prev=py;
+    }
+    g.stroke(); g.restore();
+  });
+  // points
+  (c.pts||[]).forEach(p=>{
+    if(!isFinite(p.y)) return; const px=X(p.x),py=Y(p.y); if(py<-20||py>H+20) return;
+    const r=p.r||(p.big?6.5:5.2);
+    g.save(); g.beginPath(); g.arc(px,py,r,0,7); g.lineWidth=2.2; g.strokeStyle=col(p.color);
+    g.fillStyle=p.open?tok('paper'):col(p.color); g.fill(); g.stroke(); g.restore();
+  });
+  // labels
+  (c.labels||[]).forEach(l=>{g.save();g.fillStyle=col(l.color);g.font=(l.bold?'600 ':'')+(small?11:13)+'px "JetBrains Mono", ui-monospace, monospace';g.textAlign=l.align||'left';g.textBaseline=l.base||'bottom';g.fillText(l.text,X(l.x)+(l.dx||0),Y(l.y)+(l.dy||0));g.restore();});
+  // x marks
+  (c.xmarks||[]).forEach(m=>{const px=X(m.x);g.save();g.fillStyle=col(m.color||'ink');g.font='700 13px "JetBrains Mono", monospace';g.textAlign='center';g.textBaseline='top';g.fillText(m.label,px,Math.min(ax+20,H-16));g.restore();});
+}
+function makePlot(cv,getCfg){
+  const p={cv,getCfg,draw(){render(cv,getCfg());}};
+  if(window.ResizeObserver) new ResizeObserver(()=>p.draw()).observe(cv);
+  plots.push(p); p.draw(); return p;
+}
+const redrawAll=()=>plots.forEach(p=>p.draw());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(root,{attributes:true,attributeFilter:['data-theme','class']});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(redrawAll);
+window.addEventListener('resize',redrawAll);
+
+/* ================= COVER ================= */
+(function(){
+  const f=x=>(x*x+1)/(x-1); let t=reduce?1:0;
+  const p=makePlot($('#cvCover'),()=>({x:[-5,7],y:[-8,12],
+    va:[{x:1,label:'x = 1'}], ob:[{m:1,n:1,label:'y = x + 1'}],
+    fns:[{f,upto:-5+12*t,width:3}]}));
+  if(!reduce){ let s=null; const step=ts=>{ if(s===null) s=ts; t=Math.min(1,(ts-s)/1600); p.draw(); if(t<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+})();
+
+/* ================= approach widgets ================= */
+const approachSpecs={
+  idea:[{a:2,f:x=>(x*x-4)/(x-2),cfg:{x:[-1,5],y:[-1,7],fns:[{f:x=>x+2}],pts:[{x:2,y:4,open:true,color:'curve'}]}}],
+  lat:[
+    {a:1,f:x=>x<1?x+1:3-x,cfg:{x:[-2,4],y:[-1,4],fns:[{f:x=>x+1,to:1},{f:x=>3-x,from:1}],pts:[{x:1,y:2,color:'curve'}]}},
+    {a:1,f:x=>x<1?x+1:4-x,cfg:{x:[-2,4],y:[-1,5],fns:[{f:x=>x+1,to:1},{f:x=>4-x,from:1}],pts:[{x:1,y:2,open:true,color:'curve'},{x:1,y:3,color:'curve'}]}},
+    {a:1,f:x=>1/(x-1),cfg:{x:[-2,4],y:[-8,8],va:[{x:1,label:'x = 1'}],fns:[{f:x=>1/(x-1)}]}}
+  ],
+  k0:[{a:3,f:x=>(x+1)/(x-3),cfg:{x:[-3,9],y:[-12,14],va:[{x:3,label:'x = 3'}],fns:[{f:x=>(x+1)/(x-3)}]}}]
+};
+const approachers={};
+$$('[data-approach]').forEach(box=>{
+  const key=box.dataset.approach, specs=approachSpecs[key]; let spec=specs[0];
+  const rng=$('input[type=range]',box), cv=$('canvas',box);
+  const slide=box.closest('.slide');
+  const out=k=>$(`[data-o="${k}"]`,slide);
+  const h=()=>Math.pow(10,-(+rng.value));
+  const plot=makePlot(cv,()=>{
+    const hh=h(),a=spec.a,xl=a-hh,xr=a+hh,yl=spec.f(xl),yr=spec.f(xr),c=spec.cfg;
+    const yc=v=>Math.max(c.y[0]-1,Math.min(c.y[1]+1,v));
+    const yb=Math.max(c.y[0],Math.min(0,c.y[1]));
+    return Object.assign({},c,{
+      segs:[{x1:xl,y1:yb,x2:xl,y2:yc(yl),color:'left',dash:[4,4]},{x1:xr,y1:yb,x2:xr,y2:yc(yr),color:'right',dash:[4,4]}],
+      pts:(c.pts||[]).concat([{x:xl,y:yl,color:'left',big:1},{x:xr,y:yr,color:'right',big:1}]),
+      xmarks:[{x:a,label:'a = '+a}]
+    });
+  });
+  function update(){
+    const hh=h(),a=spec.a;
+    out('h').textContent='h = '+fmtS(+hh.toPrecision(2));
+    out('xl').textContent=fmt(a-hh); out('xr').textContent=fmt(a+hh);
+    out('fl').textContent=fmt(spec.f(a-hh)); out('fr').textContent=fmt(spec.f(a+hh));
+    plot.draw();
+  }
+  rng.addEventListener('input',update);
+  const play=$('[data-play]',box); let anim=null;
+  play.addEventListener('click',()=>{
+    if(anim){cancelAnimationFrame(anim);anim=null;play.textContent='▶ Anima';return;}
+    const v0=+rng.min,v1=+rng.max; let s=null; play.textContent='❚❚ Atura';
+    const step=ts=>{ if(s===null)s=ts; const k=Math.min(1,(ts-s)/2600); rng.value=v0+(v1-v0)*(reduce?1:k); update(); if(k<1&&!reduce) anim=requestAnimationFrame(step); else {anim=null;play.textContent='▶ Anima';} };
+    anim=requestAnimationFrame(step);
+  });
+  approachers[key]={set(i){spec=specs[i];update();}};
+  update();
+});
+
+/* ================= tabs ================= */
+const tabHandlers={
+  lat:i=>{ approachers.lat.set(i); $$('[data-panel="lat"]').forEach(p=>p.hidden=(+p.dataset.i!==i)); },
+  graus:i=>grausSet(i),
+  cont:i=>contSet(i)
+};
+$$('[data-tabs]').forEach(g=>{
+  const key=g.dataset.tabs;
+  $$('[data-tab]',g).forEach(b=>b.addEventListener('click',()=>{
+    $$('[data-tab]',g).forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+    tabHandlers[key](+b.dataset.tab);
+  }));
+});
+
+/* ================= zoom polynomial ================= */
+(function(){
+  const f=x=>x*x*x-6*x*x+4*x+8, rng=$('#rZoom');
+  const z=()=>Math.pow(10,+rng.value);
+  const p=makePlot($('#cvZoom'),()=>{const k=z();return{x:[-3*k,7*k],y:[-40*k*k*k,40*k*k*k],fns:[{f:x=>x*x*x,color:'right',dash:[7,6],width:2.4},{f}]};});
+  rng.addEventListener('input',()=>{const k=z();$('#oZoom').textContent='×'+(k<10?k.toFixed(1):Math.round(k)).toString().replace('.',',');
+    $('#capZoom').textContent=k<3?'De prop, f i x³ són molt diferents.':k<12?'Allunyant-nos, les dues corbes s’assemblen cada cop més.':'Vistes de lluny, f i x³ són pràcticament iguals: el terme x³ mana.';p.draw();});
+})();
+
+/* ================= graus ================= */
+const grausCfg=[
+  {f:x=>(3*x+1)/(x*x+1),y:[-2.5,2.5],ha:[{y:0,label:'y = 0'}],cap:'(3x + 1)/(x² + 1): el denominador creix més de pressa i el quocient tendeix a 0.'},
+  {f:x=>(2*x*x-x)/(x*x+1),y:[-1,4],ha:[{y:2,label:'y = 2'}],cap:'(2x² − x)/(x² + 1): graus iguals, el quocient tendeix a 2/1 = 2.'},
+  {f:x=>x*x*x/(x*x+1),y:[-15,15],ob:[{m:1,n:0,label:'y = x'}],cap:'x³/(x² + 1): el numerador guanya i el quocient se’n va a ±∞ (es comporta com y = x).'}
+];
+let gi=0; const gp=makePlot($('#cvGraus'),()=>{const c=grausCfg[gi];return{x:[-15,15],y:c.y,ha:c.ha,ob:c.ob,fns:[{f:c.f}]};});
+function grausSet(i){gi=i;$('#capGraus').textContent=grausCfg[i].cap;gp.draw();}
+grausSet(0);
+
+/* ================= continuity conditions ================= */
+const contCfg=[
+  {fns:[{f:x=>x*x/2+1}],pts:[{x:2,y:3,color:'curve'}],m:['ok','ok','ok'],t:'f(x) = x²/2 + 1. Existeix f(2) = 3, el límit val 3 i coincideixen: és contínua.'},
+  {fns:[{f:x=>x+2}],pts:[{x:2,y:4,open:true,color:'curve'}],m:['bad','ok','na'],t:'f(x) = (x² − 4)/(x − 2). El límit val 4, però f(2) no existeix: falla la condició 1. Discontinuïtat evitable.'},
+  {fns:[{f:x=>x+1,to:2},{f:x=>x-1,from:2}],pts:[{x:2,y:3,open:true,color:'curve'},{x:2,y:1,color:'curve'}],m:['ok','bad','na'],t:'f(x) = x + 1 si x < 2, x − 1 si x ≥ 2. Laterals 3 i 1: el límit no existeix. Salt finit.'},
+  {fns:[{f:x=>x+1}],pts:[{x:2,y:3,open:true,color:'curve'},{x:2,y:5,color:'curve'}],m:['ok','ok','bad'],t:'f(x) = x + 1 si x ≠ 2, i f(2) = 5. El límit val 3 però f(2) = 5: falla la condició 3. Evitable.'}
+];
+let ci=0; const cp=makePlot($('#cvCont'),()=>{const c=contCfg[ci];return{x:[-2,5],y:[-2,7],fns:c.fns,pts:c.pts,xmarks:[{x:2,label:'a = 2'}],segs:[{x1:2,y1:-2,x2:2,y2:7,color:'line',dash:[3,5],width:1}]};});
+function contSet(i){ ci=i; const c=contCfg[i];
+  $$('#chk .mk').forEach((m,k)=>{m.className='mk '+(c.m[k]==='na'?'':c.m[k]);m.textContent=c.m[k]==='ok'?'✓':c.m[k]==='bad'?'✗':'—';});
+  $('#contTxt').textContent=c.t; cp.draw(); }
+contSet(0);
+
+/* ================= discontinuity types ================= */
+makePlot($('#cvT1'),()=>({x:[-1,3],y:[-1,5],noLabels:true,fns:[{f:x=>x+1}],pts:[{x:1,y:2,open:true,color:'curve'},{x:1,y:3.6,color:'curve'}]}));
+makePlot($('#cvT2'),()=>({x:[-1,3],y:[-1,5],noLabels:true,fns:[{f:x=>x+1,to:1,color:'left'},{f:x=>4.5-x,from:1,color:'right'}],pts:[{x:1,y:2,open:true,color:'left'},{x:1,y:3.5,color:'right'}],segs:[{x1:1,y1:2,x2:1,y2:3.5,color:'muted',dash:[3,3]}],labels:[{x:1,y:2.75,text:'salt',dx:8,base:'middle',color:'muted'}]}));
+makePlot($('#cvT3'),()=>({x:[-1,3],y:[-5,7],noLabels:true,va:[{x:1}],fns:[{f:x=>1+1/(x-1),to:1,color:'left'},{f:x=>1+1/(x-1),from:1,color:'right'}]}));
+
+/* ================= piecewise ================= */
+makePlot($('#cvTrossos'),()=>({x:[-5,6],y:[-3,8],fns:[{f:x=>x+2,to:-1},{f:x=>x*x,from:-1,to:2},{f:x=>8-x,from:2}],
+  pts:[{x:-1,y:1,color:'curve'},{x:2,y:4,color:'curve'},{x:2,y:6,open:true,color:'curve'}],
+  segs:[{x1:2,y1:4,x2:2,y2:6,color:'bad',dash:[3,3],width:2}],labels:[{x:2,y:5,text:'salt 2',dx:8,base:'middle',color:'bad',bold:1}]}));
+
+/* ================= parameter (one) ================= */
+(function(){
+  const rng=$('#rParam');
+  const p=makePlot($('#cvParam'),()=>{const a=+rng.value,L=1+a,ok=Math.abs(L-5)<1e-9;
+    return{x:[-3,4],y:[-3,12],fns:[{f:x=>x*x+a,to:1,color:'left'},{f:x=>2*x+3,from:1,color:'right'}],
+      pts:[{x:1,y:L,open:true,color:'left'},{x:1,y:5,color:'right'}],
+      segs:ok?[]:[{x1:1,y1:L,x2:1,y2:5,color:'bad',dash:[3,3],width:2}]};});
+  function up(){const a=+rng.value,L=1+a,gap=Math.abs(L-5);$('#oParam').textContent='a = '+fmtS(a);$('#pL').textContent='= '+fmtS(L);
+    const s=$('#pStatus'); if(gap<1e-9){s.className='pill ok';s.textContent='✓ Sense salt: contínua!';} else {s.className='pill bad';s.textContent='Salt de '+fmtS(gap);} p.draw();}
+  rng.addEventListener('input',up); up();
+})();
+
+/* ================= parameters (two) ================= */
+(function(){
+  const ra=$('#rA'),rb=$('#rB');
+  const p=makePlot($('#cvDos'),()=>{const a=+ra.value,b=+rb.value;
+    const l1=a+1,r1=1+b,l3=9+b,r3=6, segs=[];
+    if(Math.abs(l1-r1)>1e-9) segs.push({x1:1,y1:l1,x2:1,y2:r1,color:'bad',dash:[3,3],width:2});
+    if(Math.abs(l3-r3)>1e-9) segs.push({x1:3,y1:l3,x2:3,y2:r3,color:'bad',dash:[3,3],width:2});
+    return{x:[-2,5],y:[-9,14],fns:[{f:x=>a*x+1,to:1},{f:x=>x*x+b,from:1,to:3},{f:x=>2*x,from:3}],
+      pts:[{x:1,y:l1,open:true,color:'left'},{x:1,y:r1,color:'right'},{x:3,y:l3,open:true,color:'left'},{x:3,y:r3,color:'right'}],segs};});
+  function up(){const a=+ra.value,b=+rb.value;$('#oA').textContent='a = '+fmtS(a);$('#oB').textContent='b = '+fmtS(b);
+    const s1=$('#s1'),s3=$('#s3'),g1=Math.abs(a-b),g3=Math.abs(9+b-6);
+    s1.className='pill '+(g1<1e-9?'ok':'bad'); s1.textContent=g1<1e-9?'✓ enganxa':'salt '+fmtS(g1);
+    s3.className='pill '+(g3<1e-9?'ok':'bad'); s3.textContent=g3<1e-9?'✓ enganxa':'salt '+fmtS(g3);
+    $('#capDos').textContent=(g1<1e-9&&g3<1e-9)?'Perfecte: amb a = −3 i b = −3 la funció és contínua a tot ℝ.':'Mou a i b fins que desapareguin els dos salts.';
+    p.draw();}
+  ra.addEventListener('input',up); rb.addEventListener('input',up); up();
+})();
+
+/* ================= asymptote slides ================= */
+makePlot($('#cvAV'),()=>({x:[-6,6],y:[-4,4],va:[{x:-2,label:'x = −2'}],ha:[{y:0}],fns:[{f:x=>1/(x+2)}],pts:[{x:2,y:.25,open:true,color:'curve'}],labels:[{x:2,y:.25,text:'(2, 1/4)',dy:-10,dx:4}]}));
+makePlot($('#cvAH'),()=>({x:[-10,10],y:[-4,4],ha:[{y:2,label:'y = 2'}],fns:[{f:x=>(2*x*x-3)/(x*x+1)}]}));
+makePlot($('#cvAO'),()=>({x:[-6,8],y:[-10,14],va:[{x:1,label:'x = 1'}],ob:[{m:1,n:1,label:'y = x + 1'}],fns:[{f:x=>(x*x+1)/(x-1)}]}));
+makePlot($('#cvQ1'),()=>({x:[-2,3],y:[-1,5],fns:[{f:x=>x*x,to:1},{f:x=>x+2,from:1}],pts:[{x:1,y:1,open:true,color:'curve'},{x:1,y:3,color:'curve'}]}));
+makePlot($('#cvPark'),()=>({x:[0,11],y:[0,30],sx:1,sy:5,xname:'t (h)',yname:'€',fns:[{f:t=>3*t,from:0,to:2},{f:t=>2*t+2,from:2,to:8},{f:()=>26,from:8}],
+  pts:[{x:0,y:0,open:true,color:'curve'},{x:2,y:6,color:'curve'},{x:8,y:18,color:'curve'},{x:8,y:26,open:true,color:'curve'}],
+  segs:[{x1:8,y1:18,x2:8,y2:26,color:'bad',dash:[3,3],width:2}],labels:[{x:8,y:22,text:'+8 €',dx:-8,align:'right',base:'middle',color:'bad',bold:1}]}));
+makePlot($('#cvCost'),()=>({x:[0,40],y:[0,17],sy:2,xname:'x (milers)',yname:'€/u',ha:[{y:4,label:'y = 4'}],fns:[{f:x=>(4*x+30)/(x+2),from:0}],pts:[{x:0,y:15,color:'curve'}],labels:[{x:0,y:15,text:'C(0) = 15',dx:10,base:'middle'}]}));
+
+/* ================= polynomial helpers ================= */
+const EPS=1e-9;
+const trimP=p=>{p=p.slice();while(p.length>1&&Math.abs(p[p.length-1])<1e-12)p.pop();return p;};
+const degOf=p=>trimP(p).length-1;
+const isZeroP=p=>trimP(p).every(c=>Math.abs(c)<1e-12);
+const ev=(p,x)=>{let s=0;for(let i=p.length-1;i>=0;i--)s=s*x+p[i];return s;};
+const der=p=>p.slice(1).map((c,i)=>c*(i+1));
+function pdiv(P,Q){P=trimP(P);Q=trimP(Q);const r=P.slice(),dq=Q.length-1,lc=Q[dq];const q=new Array(Math.max(P.length-dq,1)).fill(0);
+  for(let k=r.length-1-dq;k>=0;k--){const c=r[k+dq]/lc;q[k]=c;for(let j=0;j<=dq;j++)r[k+j]-=c*Q[j];}
+  return{q:trimP(q),r:trimP(r.slice(0,Math.max(dq,1)))};}
+function realRoots(Q){Q=trimP(Q);const d=Q.length-1;
+  if(d===1)return[{r:-Q[0]/Q[1],m:1}];
+  if(d===2){const[c,b,a]=Q,D=b*b-4*a*c;if(D<-1e-12)return[];if(Math.abs(D)<1e-12)return[{r:-b/(2*a),m:2}];const s=Math.sqrt(D);return[(-b-s)/(2*a),(-b+s)/(2*a)].sort((u,v)=>u-v).map(r=>({r,m:1}));}
+  return[];}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function toFrac(x){ if(!isFinite(x))return null; let h1=1,h0=0,k1=0,k0=1,b=x;
+  for(let i=0;i<20;i++){const a=Math.floor(b);[h1,h0]=[a*h1+h0,h1];[k1,k0]=[a*k1+k0,k1];if(Math.abs(x-h1/k1)<1e-9)return[h1,k1];if(k1>1000)break;b=1/(b-a);}
+  return null;}
+function texNum(x){ if(Math.abs(x-Math.round(x))<1e-9) return String(Math.round(x)); const f=toFrac(x);
+  if(f&&f[1]<=60) return (f[0]<0?'-':'')+'\\frac{'+Math.abs(f[0])+'}{'+f[1]+'}'; return (x.toFixed(3)).replace('.','{,}'); }
+function texFrac(n,d){ if(d<0){n=-n;d=-d;} const g=gcd(n,d); n/=g; d/=g; if(d===1) return String(n); return (n<0?'-':'')+'\\frac{'+Math.abs(n)+'}{'+d+'}'; }
+function polyTex(p,v='x'){p=trimP(p);let s='';for(let i=p.length-1;i>=0;i--){const c=p[i];if(Math.abs(c)<1e-12)continue;const neg=c<0,a=Math.abs(c);
+  const coef=(Math.abs(a-1)<1e-12&&i>0)?'':texNum(a);const pw=i===0?'':(i===1?v:v+'^{'+i+'}');const term=coef+pw;
+  s+= s===''?(neg?'-':'')+term:(neg?' - ':' + ')+term;}return s||'0';}
+
+/* ================= explorer ================= */
+(function(){
+  const ids=['ea0','ea1','ea2','eb0','eb1','eb2'], inp=ids.map(i=>$('#'+i));
+  let cfg={x:[-5,7],y:[-8,12],fns:[]};
+  const plot=makePlot($('#cvEx'),()=>cfg);
+  function analyse(){
+    const v=inp.map(i=>{const n=parseFloat(String(i.value).replace(',','.'));return isFinite(n)?n:0;});
+    const P=trimP(v.slice(0,3)),Q=trimP(v.slice(3,6)),res=$('#exRes');
+    if(isZeroP(Q)){setMath(res,'<p class="badc">El denominador no pot ser 0.</p>');cfg={x:[-5,5],y:[-5,5],fns:[]};plot.draw();return;}
+    if(isZeroP(P)){setMath(res,'<p>Si el numerador és 0, la funció val 0 on existeix (la recta \\(y=0\\)).</p>');}
+    const f=x=>ev(P,x)/ev(Q,x), dP=degOf(P), dQ=degOf(Q);
+    const rows=[]; const va=[],pts=[],ha=[],ob=[];
+    rows.push(['Funció','\\(f(x)=\\dfrac{'+polyTex(P)+'}{'+polyTex(Q)+'}\\)']);
+    const roots=dQ>0?realRoots(Q):[];
+    rows.push(['Domini',roots.length?'\\(\\mathbb{R}-\\{'+roots.map(o=>texNum(o.r)).join(',\\,')+'\\}\\)':'\\(\\mathbb{R}\\)']);
+    const avTxt=[],holeTxt=[];
+    roots.forEach(o=>{ const r=o.r; let mP=0; if(!isZeroP(P)&&Math.abs(ev(P,r))<1e-7){mP=1; if(dP>=2&&Math.abs(ev(der(P),r))<1e-7)mP=2;}
+      if(isZeroP(P)) mP=9;
+      if(o.m>mP){ const e=1e-6, sl=Math.sign(f(r-e)), sr=Math.sign(f(r+e));
+        va.push({x:r,label:'x = '+fmtS(r)});
+        avTxt.push('\\(x='+texNum(r)+'\\): \\(\\class{lt}{\\lm{'+texNum(r)+'^-}f='+(sl>0?'+':'-')+'\\infty}\\), \\(\\class{rt}{\\lm{'+texNum(r)+'^+}f='+(sr>0?'+':'-')+'\\infty}\\)');
+      } else { const L=(f(r-1e-6)+f(r+1e-6))/2, Lr=Math.round(L*1e5)/1e5; pts.push({x:r,y:Lr,open:true,color:'curve'});
+        holeTxt.push('en \\(x='+texNum(r)+'\\) surt \\(\\frac00\\): forat al punt \\(\\left('+texNum(r)+',\\,'+texNum(Lr)+'\\right)\\)'); }
+    });
+    rows.push(['Verticals',avTxt.length?avTxt.join('<br>'):'Cap. '+(roots.length?'':'El denominador no s’anul·la mai.')]);
+    if(holeTxt.length) rows.push(['Evitables',holeTxt.join('<br>')]);
+    let hor='Cap', obl='Cap';
+    if(dQ===0){ hor='Cap'; obl=dP===1?'És una recta: no té asímptotes.':'És un polinomi: no té asímptotes.'; if(dP===0){hor='És constant.';} }
+    else if(isZeroP(P)||dP<dQ){ hor='\\(y=0\\) (grau P &lt; grau Q)'; ha.push({y:0,label:'y = 0'}); }
+    else if(dP===dQ){ const L=P[dP]/Q[dQ]; hor='\\(y='+texNum(L)+'\\) (graus iguals: \\('+texNum(P[dP])+'/'+texNum(Q[dQ])+'\\))'; ha.push({y:L,label:'y = '+fmtS(L)}); }
+    else if(dP===dQ+1){ const {q}=pdiv(P,Q); const m=q[1]||0,n=q[0]||0; obl='\\(y='+polyTex([n,m])+'\\) (quocient de \\(P\\div Q\\))'; ob.push({m,n,label:'y = '+polyTex([n,m]).replace(/\\frac\{(\d+)\}\{(\d+)\}/g,'$1/$2').replace(/\{,\}/g,',')}); hor='Cap (grau P = grau Q + 1)'; }
+    else { hor='Cap'; obl='Cap: grau P ≥ grau Q + 2 (branca parabòlica)'; }
+    rows.push(['Horitzontal',hor]); rows.push(['Obliqua',obl]);
+    setMath(res,rows.map(r=>'<div class="r"><b>'+r[0]+'</b><div>'+r[1]+'</div></div>').join(''));
+    // view window
+    const xs=roots.map(o=>o.r).concat([0]); let xa=Math.min(...xs)-6,xb=Math.max(...xs)+6; if(xb-xa<12){const c=(xa+xb)/2;xa=c-6;xb=c+6;}
+    const vals=[]; for(let i=0;i<=400;i++){const x=xa+(xb-xa)*i/400; if(roots.some(o=>Math.abs(x-o.r)<(xb-xa)*0.04))continue; const y=f(x); if(isFinite(y))vals.push(y);}
+    vals.sort((a,b)=>a-b); const q=k=>vals.length?vals[Math.floor(k*(vals.length-1))]:0;
+    let ya=Math.min(q(.08),0),yb=Math.max(q(.92),0); ha.forEach(h=>{ya=Math.min(ya,h.y);yb=Math.max(yb,h.y);});
+    const span=Math.max(yb-ya,4); ya-=span*.35; yb+=span*.35; if(yb-ya>80){const c=(ya+yb)/2;ya=c-40;yb=c+40;}
+    cfg={x:[xa,xb],y:[ya,yb],va,ha,ob,pts,fns:[{f}]}; plot.draw();
+  }
+  inp.forEach(i=>i.addEventListener('input',analyse));
+  $$('#presets [data-p]').forEach(b=>b.addEventListener('click',()=>{const [p,q]=b.dataset.p.split('|').map(s=>s.split(',').map(Number));
+    $('#ea2').value=p[0];$('#ea1').value=p[1];$('#ea0').value=p[2];$('#eb2').value=q[0];$('#eb1').value=q[1];$('#eb0').value=q[2];analyse();}));
+  analyse();
+})();
+
+/* ================= steps ================= */
+$$('[data-steps]').forEach(box=>{
+  const steps=$$('.step',box), nb=$('[data-next-step]',box), ab=$('[data-all-steps]',box); let k=0;
+  steps.forEach(s=>s.hidden=true);
+  const label=nb.textContent;
+  const show=n=>{k=n;steps.forEach((s,i)=>s.hidden=i>=k); if(k>=steps.length){nb.disabled=true;nb.textContent='Fet ✓';if(ab)ab.hidden=true;} else if(steps.length>1) nb.textContent=label+' ('+(k+1)+'/'+steps.length+')';};
+  nb.addEventListener('click',()=>show(k+1)); if(ab) ab.addEventListener('click',()=>show(steps.length)); show(0);
+});
+
+/* ================= quizzes ================= */
+function parseAns(s){
+  if(s==null) return NaN; s=String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/−/g,'-').replace(/,/g,'.');
+  if(/^\+?(∞|inf|infinit|infinity|\+∞)$/.test(s)) return Infinity;
+  if(/^-(∞|inf|infinit|infinity)$/.test(s)) return -Infinity;
+  if(/^(∄|ne|noexisteix|no)$/.test(s)) return 'NE';
+  let m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/); if(m) return (+m[1])/(+m[2]);
+  if(/^[-+]?\d+(\.\d+)?$/.test(s)) return +s;
+  if(/^[-+]?\.\d+$/.test(s)) return +s;
+  return NaN;
+}
+function same(a,b){ if(a==='NE'||b==='NE') return a===b; if(typeof a!=='number'||typeof b!=='number'||Number.isNaN(a)||Number.isNaN(b)) return false;
+  if(!isFinite(a)||!isFinite(b)) return a===b; return Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b)); }
+
+const solved=new Set(); let qid=0; const allQ=$$('.q').filter(q=>q.id!=='gen');
+function updScore(){ $('#score').textContent='✓ '+solved.size+'/'+allQ.length; }
+function buildAnsRow(box,onCheck){
+  const id='qi'+(++qid);
+  box.innerHTML='<input id="'+id+'" autocomplete="off" spellcheck="false" placeholder="resposta" aria-label="Resposta">'+
+    '<button class="sym" data-ins="+∞">+∞</button><button class="sym" data-ins="−∞">−∞</button><button class="sym" data-ins="∄">∄</button>'+
+    '<button class="btn primary" data-check>Comprova</button><span class="fb" aria-live="polite"></span>';
+  const inp=$('input',box), fb=$('.fb',box);
+  $$('[data-ins]',box).forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.ins;inp.focus();}));
+  const run=()=>onCheck(inp.value,fb,inp);
+  $('[data-check]',box).addEventListener('click',run);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
+  return {inp,fb};
+}
+function addSolLink(q,sol){
+  if(!sol) return; const l=document.createElement('button'); l.className='linkbtn'; l.textContent='Mostra la solució'; l.type='button';
+  l.addEventListener('click',()=>{sol.hidden=!sol.hidden;l.textContent=sol.hidden?'Mostra la solució':'Amaga la solució';});
+  q.appendChild(l); q._solLink=l;
+}
+allQ.forEach((q,ix)=>{
+  const sol=$('.sol',q);
+  if(q.classList.contains('mc')){
+    const ok=q.dataset.ok; const fb=document.createElement('span'); fb.className='fb'; fb.setAttribute('aria-live','polite'); $('.mcopts',q).after(fb);
+    $$('.mcopts button',q).forEach(b=>b.addEventListener('click',()=>{
+      if(b.dataset.v===ok){ b.classList.add('right'); fb.className='fb ok'; fb.textContent='Correcte!'; q.classList.add('solved'); solved.add(ix); updScore(); if(sol){sol.hidden=false; if(q._solLink)q._solLink.textContent='Amaga la solució';} }
+      else { b.classList.add('wrong'); fb.className='fb bad'; fb.textContent='No. Torna-ho a provar.'; }
+    }));
+  } else {
+    const exp=parseAns(q.dataset.ans);
+    buildAnsRow($('.ans',q),(val,fb)=>{
+      const a=parseAns(val);
+      if(val.trim()===''){fb.className='fb bad';fb.textContent='Escriu una resposta.';return;}
+      if(Number.isNaN(a)){fb.className='fb bad';fb.textContent='No entenc la resposta: escriu un nombre, una fracció, ∞ o ∄.';return;}
+      if(same(a,exp)){fb.className='fb ok';fb.textContent='Correcte!';q.classList.add('solved');solved.add(ix);updScore();}
+      else {fb.className='fb bad';fb.textContent='No és correcte. Torna-ho a provar.';}
+    });
+  }
+  addSolLink(q,sol);
+});
+updScore();
+
+/* ================= generator ================= */
+(function(){
+  const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), nz=(a,b)=>{let v;do v=R(a,b);while(v===0);return v;}, pick=a=>a[R(0,a.length-1)];
+  const randPoly=d=>{const p=[];for(let i=0;i<d;i++)p.push(R(-6,6));p.push(nz(-5,5));return p;};
+  const fx=r=>r===0?'x':r>0?'(x-'+r+')':'(x+'+(-r)+')';
+  const G={
+    inf(){ const pairs=pick([[[1,2],[2,3],[0,2]],[[1,1],[2,2],[3,3]],[[2,1],[3,2],[3,1]]]); const [dP,dQ]=pick(pairs);
+      const P=randPoly(dP),Q=randPoly(dQ),a=P[dP],b=Q[dQ],neg=Math.random()<.35;
+      const lim=neg?'\\lim_{x\\to-\\infty}':'\\lim_{x\\to+\\infty}'; let ans,res,why;
+      if(dP<dQ){ans=0;res='0';why='grau del numerador &lt; grau del denominador';}
+      else if(dP===dQ){ans=a/b;res=texFrac(a,b);why='graus iguals: quocient dels coeficients principals';}
+      else {const sg=Math.sign(a/b)*(neg&&((dP-dQ)%2)?-1:1);ans=sg*Infinity;res=sg>0?'+\\infty':'-\\infty';why='grau del numerador més gran: mira el signe';}
+      const mono=(c,n)=>polyTex(Array.from({length:n+1},(_,i)=>i===n?c:0));
+      return{kind:'Límit a l’infinit',ask:'Calcula el límit.',tex:'\\['+lim+'\\frac{'+polyTex(P)+'}{'+polyTex(Q)+'}\\]',ans,
+        sol:'Mana el terme de grau més gran ('+why+'):<div class="mathblock">\\['+lim+'\\frac{'+mono(a,dP)+'}{'+mono(b,dQ)+'}='+res+'\\]</div>'};},
+    zz(){ let r,s,t; do{r=R(-4,4);s=R(-5,5);t=R(-5,5);}while(s===r||t===r||s===t);
+      const N=[r*s,-(r+s),1],D=[r*t,-(r+t),1];
+      return{kind:'Indeterminació 0/0',ask:'Calcula el límit.',tex:'\\[\\lm{'+r+'}\\frac{'+polyTex(N)+'}{'+polyTex(D)+'}\\]',ans:(r-s)/(r-t),
+        sol:'Substituint surt \\(\\frac00\\). Factoritzem i simplifiquem:<div class="mathblock">\\[\\frac{\\bd{'+fx(r)+'}'+fx(s)+'}{\\bd{'+fx(r)+'}'+fx(t)+'}=\\frac{'+polyTex([-s,1])+'}{'+polyTex([-t,1])+'}\\ \\xrightarrow{x\\to'+r+'}\\ \\frac{'+(r-s)+'}{'+(r-t)+'}='+texFrac(r-s,r-t)+'\\]</div>'};},
+    par(){ const r=R(-2,3),m=nz(-4,4),c=R(-5,5),a=m*r+c-r*r;
+      return{kind:'Paràmetre i continuïtat',ask:'Quin valor ha de tenir a perquè f sigui contínua a x = '+r+'?',
+        tex:'\\[f(x)=\\begin{cases}x^2+a & \\text{si } x\\lt '+r+'\\\\ '+polyTex([c,m])+' & \\text{si } x\\ge '+r+'\\end{cases}\\]',ans:a,
+        sol:'\\(\\class{lt}{\\lm{'+r+'^-}(x^2+a)='+(r*r)+'+a}\\), \\(\\class{rt}{\\lm{'+r+'^+}('+polyTex([c,m])+')='+(m*r+c)+'}\\). Igualant: \\('+(r*r)+'+a='+(m*r+c)+'\\Rightarrow a='+a+'\\).'};},
+    asi(){ const v=R(0,2);
+      if(v===0){ let b,c,r; do{b=R(-5,5);c=R(-6,6);r=nz(-4,4);}while(r*r+b*r+c===0); const n=b+r, rem=r*r+b*r+c;
+        return{kind:'Asímptota obliqua',ask:'L’asímptota obliqua és y = x + n. Quant val n?',tex:'\\[f(x)=\\frac{'+polyTex([c,b,1])+'}{'+polyTex([-r,1])+'}\\]',ans:n,
+          sol:'Dividim: \\('+polyTex([c,b,1])+'=('+polyTex([-r,1])+')('+polyTex([n,1])+')'+(rem>=0?'+':'')+rem+'\\). L’asímptota és \\(\\as{y='+polyTex([n,1])+'}\\), per tant \\(n='+n+'\\).'};}
+      if(v===1){ const p=nz(-6,6),s=nz(-4,4),q=R(-5,5),t=R(-5,5),u=R(1,6);
+        return{kind:'Asímptota horitzontal',ask:'Quina és l’asímptota horitzontal? Escriu el valor de y.',tex:'\\[f(x)=\\frac{'+polyTex([q,0,p])+'}{'+polyTex([u,t,s])+'}\\]',ans:p/s,
+          sol:'Graus iguals: \\(y=\\dfrac{'+p+'}{'+s+'}='+texFrac(p,s)+'\\).'};}
+      let r,t; do{r=R(-4,4);t=R(-4,4);}while(r===t);
+      return{kind:'Asímptota vertical',ask:'Aquesta funció té una sola asímptota vertical x = k. Quant val k?',tex:'\\[f(x)=\\frac{'+polyTex([-r,1])+'}{'+polyTex([r*t,-(r+t),1])+'}\\]',ans:t,
+        sol:'\\('+polyTex([r*t,-(r+t),1])+'='+fx(r)+fx(t)+'\\). El factor \\('+fx(r)+'\\) se simplifica (forat a \\(x='+r+'\\)), i queda \\(\\dfrac{1}{'+polyTex([-t,1])+'}\\): AV \\(x='+t+'\\).'};}
+  };
+  let type='all', cur=null, streak=0, total=0, firstTry=true;
+  const qEl=$('#genQ'), sol=$('#genSol'), ask=$('#genAsk');
+  const {inp,fb}=buildAnsRow($('#genAns'),(val,fb)=>{
+    if(!cur) return; const a=parseAns(val);
+    if(val.trim()===''){fb.className='fb bad';fb.textContent='Escriu una resposta.';return;}
+    if(Number.isNaN(a)){fb.className='fb bad';fb.textContent='No entenc la resposta.';return;}
+    if(same(a,cur.ans)){ fb.className='fb ok'; if(firstTry){streak++;total++;} fb.textContent=streak>=5&&firstTry?'Correcte! Ratxa de '+streak+'!':'Correcte!'; firstTry=false; sol.hidden=false; cur.done=true; }
+    else { fb.className='fb bad'; fb.textContent='No. Torna-ho a provar.'; if(firstTry){streak=0;} firstTry=false; }
+    $('#genStreak').textContent='Ratxa: '+streak; $('#genTotal').textContent=total;
+  });
+  function next(){ const k=type==='all'?pick(Object.keys(G)):type; cur=G[k](); firstTry=true;
+    $('#genKind').textContent=cur.kind; ask.textContent=cur.ask; setMath(qEl,cur.tex); sol.hidden=true; setMath(sol,cur.sol); inp.value=''; fb.textContent=''; }
+  const sl=document.createElement('button'); sl.className='linkbtn'; sl.textContent='Mostra la solució'; sl.type='button';
+  sl.addEventListener('click',()=>{sol.hidden=false; if(firstTry){streak=0;$('#genStreak').textContent='Ratxa: 0';} firstTry=false;});
+  $('#genNew').before(sl);
+  $('#genNew').addEventListener('click',next);
+  $$('[data-gen-types] button').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.t;$$('[data-gen-types] button').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));next();}));
+  next();
+})();
+
+/* ================= navigation ================= */
+const slides=$$('.slide'), deck=$('#deck'); let cur=0;
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i)); if(i===cur && !slides[i].hidden) return;
+  slides[cur].hidden=true; slides[cur].classList.remove('active');
+  cur=i; const s=slides[i]; s.hidden=false; s.classList.add('active'); deck.scrollTop=0;
+  $('#where').textContent=s.dataset.sec+' · '+s.dataset.title;
+  $('#count').textContent=(i+1)+' / '+slides.length;
+  $('#prog').style.width=((i)/(slides.length-1)*100)+'%';
+  $('#prev').disabled=i===0; $('#next').disabled=i===slides.length-1;
+  if(location.hash.slice(1)!==s.id){ try{history.replaceState(null,'','#'+s.id);}catch(e){} }
+  requestAnimationFrame(redrawAll);
+}
+function goId(id){ const k=slides.findIndex(s=>s.id===id); if(k>=0) go(k); }
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#next').addEventListener('click',()=>go(cur+1));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.go; if(t==='next')go(cur+1); else goId(t);}));
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||e.altKey||e.ctrlKey||e.metaKey) return;
+  if(!$('#menu').hidden){ if(e.key==='Escape') closeMenu(); return; }
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home'){go(0);} else if(e.key==='End'){go(slides.length-1);}
+});
+let tx=null,ty=null;
+deck.addEventListener('touchstart',e=>{ if(e.target.closest('input,canvas,.tw,.mathblock,.qt,.sol')){tx=null;return;} tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+deck.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty; if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)) go(cur+(dx<0?1:-1)); tx=null;},{passive:true});
+window.addEventListener('hashchange',()=>goId(location.hash.slice(1)));
+
+// menu
+function buildMenu(){ let html='',sec=''; slides.forEach((s,i)=>{ if(s.dataset.sec!==sec){sec=s.dataset.sec;html+='<h4>'+sec+'</h4>';}
+  html+='<button class="it'+(i===cur?' cur':'')+'" data-i="'+i+'"><span class="nn">'+(i+1)+'</span><span>'+s.dataset.title+'</span></button>'; });
+  $('#menuList').innerHTML=html; $$('#menuList .it').forEach(b=>b.addEventListener('click',()=>{go(+b.dataset.i);closeMenu();})); }
+function openMenu(){ buildMenu(); $('#menu').hidden=false; const c=$('#menuList .cur'); (c||$('#menuClose')).focus(); }
+function closeMenu(){ $('#menu').hidden=true; $('#menuBtn').focus(); }
+$('#menuBtn').addEventListener('click',openMenu); $('#menuClose').addEventListener('click',closeMenu);
+$('#menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu();});
+
+const start=slides.findIndex(s=>s.id===location.hash.slice(1));
+slides.forEach((s,i)=>{ if(i!==0){s.hidden=true;} });
+cur=0; slides[0].hidden=false;
+if(start>0) go(start); else { $('#where').textContent='Inici · Portada'; $('#count').textContent='1 / '+slides.length; $('#prev').disabled=true; }
+})();
+</script>
+
+</body></html>
